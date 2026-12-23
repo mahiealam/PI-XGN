@@ -53,7 +53,7 @@ PI-XGN/
 ├── figures/            # Conceptual schematic and 300 DPI manuscript figures
 ├── logs/               # Master execution logs and runtime diagnostics
 ├── models/             # Saved fold-level model weights and artifacts
-├── data/               # Not stored in Git; download processed archive from Zenodo and extract here
+├── dataset/               # Not stored in Git; download processed archive from Zenodo and extract here
 ├── .gitignore          # Excludes local raw datasets, temp files, and future binary commits
 ├── CITATION.cff        # Citation metadata for GitHub's "Cite this repository" panel
 ├── LICENSE             # MIT License (code only)
