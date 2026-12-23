@@ -1,0 +1,686 @@
+
+================================================================================
+[BLOCK 01 START | 2026-12-22 21:25:25] Environment Setup, Directory Architecture, Logger & Global Timer
+================================================================================
+Pipeline Start Time : 2026-12-22T21:25:25
+Project Root        : /workspace/notebooks/WP47
+Raw Dataset Dir     : /workspace/notebooks/WP47/dataset
+Output Data Dir     : /workspace/notebooks/WP47/data
+Master Log File     : /workspace/notebooks/WP47/data/logs/pipeline_master.log
+System / Platform   : Linux 6.8.0-151-generic | Python 3.11.15
+CPU Cores / Threads : 4 cores (PyTorch threads capped at 4)
+Compute Device      : cpu
+
+Core Package Versions:
+  numpy=2.4.4 | pandas=2.3.3 | scipy=1.17.1
+  scikit-learn=1.9.1 | torch=2.12.0+cpu | networkx=3.6.1
+  matplotlib=3.10.9 | seaborn=0.13.2
+Optional Domain Packages:
+  xgboost     : 2.1.4        [OK]
+  lifelines   : 0.30.3       [OK]
+  captum      : 0.9.0        [OK]
+  shap        : 0.51.0       [OK]
+  tqdm        : 4.67.3       [OK]
+
+Created Output Subdirectories:
+  data/processed    -> /workspace/notebooks/WP47/data/processed
+  data/checkpoints  -> /workspace/notebooks/WP47/data/checkpoints
+  data/models       -> /workspace/notebooks/WP47/data/models
+  data/analysis     -> /workspace/notebooks/WP47/data/analysis
+  data/figures      -> /workspace/notebooks/WP47/data/figures
+  data/logs         -> /workspace/notebooks/WP47/data/logs
+[BLOCK 01 DONE  | Block: 0.00s | Pipeline Elapsed: 0:00:00]
+
+================================================================================
+[BLOCK 02 START | 2026-12-22 21:25:25] Multi-Cohort Harmonization, Clinical Audit & Within-Sample Normalization
+================================================================================
+
+[Step 2.1] Loading GEO platform probe-to-gene maps...
+  [GPL570.annot.gz] Columns -> ID: 'ID' | Symbol: 'Gene symbol'
+  [GPL570.annot.gz] Mapped 42,904 unambiguous probes -> 20,846 unique HGNC genes (skipped empty=9,557, multi-gene=2,214)
+  [GPL15048.soft] Columns -> ID: 'ID' | Symbol: 'GeneSymbol'
+  [GPL15048.soft] Mapped 39,844 unambiguous probes -> 21,284 unique HGNC genes (skipped empty=19,583, multi-gene=1,180)
+
+[Step 2.2] Parsing Discovery Cohort: TCGA-LUAD...
+  [TCGA-LUAD] Total HiSeqV2 columns: 576 | Primary tumors (-01): 515
+  [TCGA-LUAD] Matched primary LUAD patients with valid OS > 0: n=497 | Genes=20,530
+
+[Step 2.3] Parsing External Cohort 1: GSE31210...
+  [GSE31210] Discovered metadata keys: ['title', 'source_name', 'tissue', 'age (years)', 'gender', 'smoking status', 'bi', 'pathological stage', 'pstage iorii', 'gene alteration status', 'myc', 'myc_copy', 'cluster', 'relapse', 'days before relapse/censor', 'months before relapse/censor', 'death', 'days before death/censor', 'months before relapse/censor_16', 'exclude for prognosis analysis due to incomplete resection or adjuvant therapy', 'months before relapse/censor_15', 'group', 'months before relapse/censor_17', 'age']
+  [GSE31210] 'tissue' value counts: {'primary lung tumor': 226, 'normal lung': 20}
+  [GSE31210] Clinical columns selected -> event='death', time='days before death/censor', stage='pathological stage', age='age (years)', sex='gender'
+  [GSE31210] Time unit: DAYS -> converted to months (median=57.3m)
+  [GSE31210] Scale check: LINEAR detected (q99=11192.1, max=53813.8) -> applied log2(max(x,0)+1) (new range: 0.08 to 15.72)
+  [GSE31210] Final primary LUAD patients: n=226 | Genes=20,846
+
+[Step 2.4] Parsing External Cohort 2: GSE50081...
+  [GSE50081] Discovered metadata keys: ['title', 'source_name', 'sex', 'histology', 't-stage', 'n-stage', 'm-stage', 'stage', 'age', 'smoking', 'survival time', 'status', 'disease-free survival time', 'recurrence']
+  [GSE50081] 'histology' value counts: {'adenocarcinoma': 127, 'squamous cell carcinoma': 42, 'large cell carcinoma': 7, 'adenosquamous carcinoma': 2, 'NSClarge cell carcinoma-mixed': 1, 'NSCLC-favor adenocarcinoma': 1, 'squamous cell carcinoma X2': 1}
+  [GSE50081] Clinical columns selected -> event='status', time='survival time', stage='stage', age='age', sex='sex'
+  [GSE50081] Time unit: YEARS (max=10.88y) -> converted to months (median=52.4m)
+  [GSE50081] Scale check: already LOG2 (q01=2.27, med=4.94, q99=11.38, max=14.56)
+  [GSE50081] Final pure LUAD patients: n=127 | Genes=20,846
+
+[Step 2.5] Parsing External Cohort 3: GSE72094...
+  [GSE72094] Discovered metadata keys: ['title', 'source_name', 'barcode_microarray', 'filename_microarray', 'rna_barin', 'patient_id', 'gender', 'age_at_diagnosis', 'race', 'spanish_hispanic', 'smoking_status', 'vital_status', 'survival_time_in_days', 'stage', 'kras_status', 'egfr_status', 'stk11_status', 'tp53_status', 'egfr_aa_mut', 'tp53_aa_mut', 'kras_aa_mut', 'stk11_aa_mut', 'stk11_aa_inherited', 'tp53_aa_inherited']
+  [GSE72094] Clinical columns selected -> event='vital_status', time='survival_time_in_days', stage='stage', age='age_at_diagnosis', sex='gender'
+  [GSE72094] Time unit: DAYS -> converted to months (median=27.1m)
+  [GSE72094] Scale check: already LOG2 (q01=2.26, med=6.91, q99=12.31, max=14.55)
+  [GSE72094] Final LUAD patients with valid OS > 0: n=398 | Genes=21,284
+
+[Step 2.6] Harmonizing shared HGNC gene universe across all 4 cohorts...
+  TCGA-LUAD : 20,530 mapped genes -> 20,530 genes (>=90% non-missing)
+  GSE31210  : 20,846 mapped genes -> 20,846 genes (>=90% non-missing)
+  GSE50081  : 20,846 mapped genes -> 20,846 genes (>=90% non-missing)
+  GSE72094  : 21,284 mapped genes -> 21,284 genes (>=90% non-missing)
+  >>> Shared Cross-Platform HGNC Gene Universe: 15,787 genes
+
+[Step 2.7] Multi-Cohort Clinical & 3-Year Prognostic Summary:
+   Cohort                  Role                 Platform  Total_N  Total_Events  Event_Rate_%  Median_OS_Months  Info_3Yr_N  HighRisk_3Yr (y=1)  LowRisk_3Yr (y=0)  HighRisk_%  Censored_<3Yr  Stage_I_II_N  Stage_III_IV_N  Mean_Age
+TCGA-LUAD Discovery (5-Fold CV)   Illumina HiSeq RNA-seq      497           180          36.2              21.5         266                 134                132        50.4            231           390             105      65.3
+ GSE31210    External Zero-Shot Affymetrix GPL570 (MAS5)      226            35          15.5              57.3         205                  20                185         9.8             21           226               0      59.6
+ GSE50081    External Zero-Shot  Affymetrix GPL570 (RMA)      127            51          40.2              52.4         113                  29                 84        25.7             14           127               0      68.7
+ GSE72094    External Zero-Shot   Rosetta/Merck GPL15048      398           113          28.4              27.1         174                 106                 68        60.9            224           321              72      69.4
+
+[Step 2.8] Prognostic Horizon Balance Audit (24m vs 36m vs 60m):
+   Cohort  Horizon_Mo  Informative_N  HighRisk  LowRisk  Pos_Rate_%
+TCGA-LUAD          24            321       105      216        32.7
+TCGA-LUAD          36            266       134      132        50.4
+TCGA-LUAD          60            222       169       53        76.1
+ GSE31210          24            222        12      210         5.4
+ GSE31210          36            205        20      185         9.8
+ GSE31210          60            133        32      101        24.1
+ GSE50081          24            116        23       93        19.8
+ GSE50081          36            113        29       84        25.7
+ GSE50081          60             98        44       54        44.9
+ GSE72094          24            319        78      241        24.5
+ GSE72094          36            174       106       68        60.9
+ GSE72094          60            118       113        5        95.8
+  [CHECKPOINT SAVED] data/checkpoints/block02_harmonized_cohorts.pkl (150.53 MB)
+[BLOCK 02 DONE  | Block: 29.47s | Pipeline Elapsed: 0:00:30]
+
+[Step 2.9] Generating Figure 1 (Cohort Overview & Cross-Platform Alignment)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig01_cohort_overview.png (779.1 KB)
+
+================================================================================
+[BLOCK 03 START | 2026-12-22 21:25:57] Biological Prior Graph Construction (STRING v12.0 + Reactome + Null Controls)
+================================================================================
+
+[Step 3.1] Loading STRING v12.0 protein-to-HGNC symbol map...
+  Mapped 15,011 STRING proteins -> 15,011 genes in our 15,787 shared universe.
+
+[Step 3.2] Streaming STRING v12.0 curated channels (excluding text-mining)...
+  Curated channels used: experiments, experiments_transferred, database, database_transferred (threshold >= 700)
+  Scanned 13,715,404 STRING rows in 26.7s
+  Retained 78,985 unique undirected curated edges across 9,586 genes.
+
+[Step 3.3] Parsing Reactome human pathways (R-HSA) & hierarchy...
+  Human Reactome pathways within [15, 150] genes: 1,249
+  After deduplication (Jaccard <= 0.8): 987 non-redundant Reactome pathways
+
+[Step 3.4] Intersecting Reactome genes with curated STRING PPI network...
+  Induced Reactome-STRING Giant Connected Component: 6,613 genes | 59,293 edges
+
+[Step 3.5] Constructing degree-preserving rewired PPI & size-preserving random pathway mask...
+  Rewired PPI verified: exact degree preserved=True | biological edge overlap=3.56%
+  Random Mask verified: exact pathway sizes preserved=True | gene-pathway overlap=0.92%
+
+[Step 3.6] Final Biological Prior Graph Summary:
+  n_genes                     : 6606
+  n_edges                     : 59266
+  n_pathways                  : 966
+  n_gene_pathway_links        : 39306
+  ppi_density                 : 0.002717
+  ppi_mean_degree             : 17.94
+  ppi_median_degree           : 9.0
+  ppi_max_degree              : 355
+  ppi_avg_clustering          : 0.4861
+  pw_mean_size                : 40.69
+  pw_median_size              : 31.0
+  pw_min_size                 : 10
+  pw_max_size                 : 149
+  gene_mean_pathways          : 5.95
+  gene_max_pathways           : 242
+  rewired_edge_overlap_pct    : 3.56
+  random_mask_overlap_pct     : 0.92
+  Top 12 Curated PPI Hubs    : RPS27A(355), UBA52(285), FAU(235), UBC(227), TP53(215), RPS18(213), RPS9(213), MED1(210), RPS11(207), RPS23(191), RPS5(191), RPS14(183)
+  [CHECKPOINT SAVED] data/checkpoints/block03_biological_graphs.pkl (5.10 MB)
+[BLOCK 03 DONE  | Block: 31.64s | Pipeline Elapsed: 0:01:04]
+
+[Step 3.7] Generating Figure 2 (Biological Prior Graph Topology)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig02_biological_graph_topology.png (685.2 KB)
+
+================================================================================
+[BLOCK 04 START | 2026-12-22 21:26:31] Proposed Architecture (PI-XGN), IG Hooks, Speed Benchmark & Canonical 5-Fold Splits
+================================================================================
+/tmp/ipykernel_18141/3294711911.py:38: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)
+  return torch.sparse_coo_tensor(indices, values, size=coo.shape, device=device).coalesce()
+
+[Step 4.1] Auditing PI-XGN & all 4 ablation variants (parameter counts, autograd, exactness)...
+  PI-XGN (Full)      | Params: 30,843 | Batch-32 fwd+bwd:  594.4 ms | Grad OK: True | Decomp err: 0.00e+00 | Attn sum err: 2.38e-07
+  Rewired-GNN        | Params: 30,843 | Batch-32 fwd+bwd:  505.5 ms | Grad OK: True | Decomp err: 0.00e+00 | Attn sum err: 2.38e-07
+  RandomMask-GNN     | Params: 30,843 | Batch-32 fwd+bwd:  492.7 ms | Grad OK: True | Decomp err: 0.00e+00 | Attn sum err: 1.19e-07
+  NoGraph-Pathway    | Params: 30,843 | Batch-32 fwd+bwd:  382.8 ms | Grad OK: True | Decomp err: 0.00e+00 | Attn sum err: 1.79e-07
+  NoPathway-GeneGNN  | Params: 72,893 | Batch-32 fwd+bwd:  249.8 ms | Grad OK: True | Decomp err: 0.00e+00 | Attn sum err: 3.58e-07
+
+  [IG Verification] Shape=(32, 6606) | Finite=True | 32 patients (24 steps): 10628.2 ms
+  [CPU Runtime Estimate] ~4.16s/epoch -> ~249.6s per fold -> ~20.80 min per 5-fold run.
+
+[Step 4.2] Creating canonical Stratified 5-Fold CV splits on TCGA-LUAD...
+  TCGA-LUAD  | All OS: (497, 6606) | Informative 3-Yr: (266, 6606) (HighRisk=134, LowRisk=132)
+  GSE31210   | All OS: (226, 6606) | Informative 3-Yr: (205, 6606) (HighRisk=20, LowRisk=185)
+  GSE50081   | All OS: (127, 6606) | Informative 3-Yr: (113, 6606) (HighRisk=29, LowRisk=84)
+  GSE72094   | All OS: (398, 6606) | Informative 3-Yr: (174, 6606) (HighRisk=106, LowRisk=68)
+
+  Canonical TCGA-LUAD 5-Fold Stratified Splits (shared across ALL baselines, PI-XGN & ablations):
+    Fold 1: Train n=212 (pos=107, 50.5%) | Val n=54 (pos=27, 50.0%)
+    Fold 2: Train n=213 (pos=108, 50.7%) | Val n=53 (pos=26, 49.1%)
+    Fold 3: Train n=213 (pos=107, 50.2%) | Val n=53 (pos=27, 50.9%)
+    Fold 4: Train n=213 (pos=107, 50.2%) | Val n=53 (pos=27, 50.9%)
+    Fold 5: Train n=213 (pos=107, 50.2%) | Val n=53 (pos=27, 50.9%)
+  [CHECKPOINT SAVED] data/checkpoints/block04_model_and_splits.pkl (50.68 MB)
+[BLOCK 04 DONE  | Block: 13.24s | Pipeline Elapsed: 0:01:19]
+
+================================================================================
+[BLOCK 05 START | 2026-12-22 21:26:44] 5-Baseline Multi-Cohort Benchmark Suite (TCGA 5-Fold CV + 3 Zero-Shot GEO Cohorts)
+================================================================================
+
+[Step 5.1] Computing leakage-free single-sample Reactome pathway activity scores (966 pathways)...
+  TCGA-LUAD  | Pathway matrix: (497, 966) | mean=3.555, std=3.168
+  GSE31210   | Pathway matrix: (226, 966) | mean=2.591, std=3.052
+  GSE50081   | Pathway matrix: (127, 966) | mean=2.838, std=3.055
+  GSE72094   | Pathway matrix: (398, 966) | mean=2.983, std=3.238
+
+[Step 5.2] Training & Evaluating Baseline 1: L1-LogReg...
+  [L1-LogReg      ] TCGA OOF AUC=0.6171 (C=0.5969) | GSE31210=0.6614 | GSE50081=0.5956 | GSE72094=0.6435 | ExtMean AUC=0.6335, C=0.6258 | Train=0.7s
+    -> L1-LogReg mean non-zero selected genes per fold: 39.0 / 6606
+
+[Step 5.3] Training & Evaluating Baseline 2: RandomForest...
+  [RandomForest   ] TCGA OOF AUC=0.6485 (C=0.6297) | GSE31210=0.5457 | GSE50081=0.6642 | GSE72094=0.7137 | ExtMean AUC=0.6412, C=0.6133 | Train=5.9s
+
+[Step 5.4] Training & Evaluating Baseline 3: XGBoost (Gene-Level + TreeSHAP)...
+  [XGBoost        ] TCGA OOF AUC=0.6635 (C=0.6373) | GSE31210=0.6327 | GSE50081=0.6310 | GSE72094=0.7288 | ExtMean AUC=0.6641, C=0.6325 | Train=30.5s
+
+[Step 5.5] Training & Evaluating Baseline 4: Dense-MLP (Non-Graph Deep + IG)...
+  [Dense-MLP      ] TCGA OOF AUC=0.6789 (C=0.6569) | GSE31210=0.6716 | GSE50081=0.7024 | GSE72094=0.7471 | ExtMean AUC=0.7070, C=0.6844 | Train=19.1s
+
+[Step 5.6] Training & Evaluating Baseline 5: Pathway-XGBoost (966 Reactome Pathways + TreeSHAP)...
+  [Pathway-XGBoost] TCGA OOF AUC=0.6641 (C=0.6443) | GSE31210=0.5778 | GSE50081=0.5657 | GSE72094=0.6250 | ExtMean AUC=0.5895, C=0.5796 | Train=4.1s
+
+[Step 5.7] Complete 5-Baseline Multi-Cohort Performance Table:
+
+--- AUROC (3-Year OS Risk) ---
+Cohort           TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_AUROC
+Model                                                                   
+Dense-MLP           0.6789    0.6716    0.7024    0.7471          0.7070
+L1-LogReg           0.6171    0.6614    0.5956    0.6435          0.6335
+Pathway-XGBoost     0.6641    0.5778    0.5657    0.6250          0.5895
+RandomForest        0.6485    0.5457    0.6642    0.7137          0.6412
+XGBoost             0.6635    0.6327    0.6310    0.7288          0.6642
+
+--- Harrell's C-Index (All Patients Full OS) ---
+Cohort           TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_C
+Model                                                               
+Dense-MLP           0.6569    0.6929    0.6713    0.6890      0.6844
+L1-LogReg           0.5969    0.6378    0.6030    0.6366      0.6258
+Pathway-XGBoost     0.6443    0.5491    0.5922    0.5973      0.5795
+RandomForest        0.6297    0.5748    0.6285    0.6366      0.6133
+XGBoost             0.6373    0.6348    0.5915    0.6711      0.6325
+  [CHECKPOINT SAVED] data/checkpoints/block05_baselines.pkl (8.46 MB)
+[BLOCK 05 DONE  | Block: 60.74s | Pipeline Elapsed: 0:02:20]
+
+================================================================================
+[BLOCK 06 START | 2026-12-22 21:27:46] Proposed PI-XGN 5-Fold Training, External Zero-Shot Evaluation & Figure 3
+================================================================================
+
+[Step 6.1] Training Proposed PI-XGN across all 5 canonical TCGA-LUAD folds...
+    [Fold 1 | Ep 01/75] tr_loss=0.6938 (AUC=0.4658) | va_loss=0.6931 (AUC=0.5926)
+    [Fold 1 | Ep 15/75] tr_loss=0.6891 (AUC=0.6744) | va_loss=0.6879 (AUC=0.6982)
+    [Fold 1 | Ep 30/75] tr_loss=0.6632 (AUC=0.6758) | va_loss=0.6426 (AUC=0.7531)
+    [Fold 1 | Ep 45/75] tr_loss=0.6124 (AUC=0.7494) | va_loss=0.5892 (AUC=0.7956)
+    [Fold 1 | Ep 60/75] tr_loss=0.5694 (AUC=0.7984) | va_loss=0.5891 (AUC=0.7874)
+  >> Fold 1 Best Ep=53/69 (T=1.08, a1=0.50, a2=0.34, 239.6s) | Val AUC=0.7874 | GSE31210=0.5868 | GSE50081=0.6301 | GSE72094=0.6962
+    [Fold 2 | Ep 01/75] tr_loss=0.6956 (AUC=0.4397) | va_loss=0.6943 (AUC=0.5214)
+    [Fold 2 | Ep 15/75] tr_loss=0.6901 (AUC=0.6624) | va_loss=0.6913 (AUC=0.6168)
+    [Fold 2 | Ep 30/75] tr_loss=0.6588 (AUC=0.6810) | va_loss=0.6854 (AUC=0.6325)
+    [Fold 2 | Ep 45/75] tr_loss=0.6162 (AUC=0.7551) | va_loss=0.6595 (AUC=0.6823)
+    [Fold 2 | Ep 60/75] tr_loss=0.5992 (AUC=0.7613) | va_loss=0.6622 (AUC=0.6838)
+  >> Fold 2 Best Ep=46/62 (T=1.10, a1=0.49, a2=0.40, 215.9s) | Val AUC=0.6823 | GSE31210=0.6611 | GSE50081=0.6888 | GSE72094=0.6654
+    [Fold 3 | Ep 01/75] tr_loss=0.6946 (AUC=0.4324) | va_loss=0.6933 (AUC=0.5783)
+    [Fold 3 | Ep 15/75] tr_loss=0.6867 (AUC=0.6794) | va_loss=0.6852 (AUC=0.7293)
+    [Fold 3 | Ep 30/75] tr_loss=0.6477 (AUC=0.7259) | va_loss=0.6563 (AUC=0.6994)
+    [Fold 3 | Ep 45/75] tr_loss=0.5912 (AUC=0.7870) | va_loss=0.6671 (AUC=0.6481)
+  >> Fold 3 Best Ep=33/49 (T=0.57, a1=0.49, a2=0.34, 172.6s) | Val AUC=0.6809 | GSE31210=0.6116 | GSE50081=0.6293 | GSE72094=0.6971
+    [Fold 4 | Ep 01/75] tr_loss=0.6940 (AUC=0.4924) | va_loss=0.6930 (AUC=0.4843)
+    [Fold 4 | Ep 15/75] tr_loss=0.6808 (AUC=0.6906) | va_loss=0.6902 (AUC=0.5456)
+    [Fold 4 | Ep 30/75] tr_loss=0.5960 (AUC=0.7728) | va_loss=0.7211 (AUC=0.5698)
+  >> Fold 4 Best Ep=16/32 (T=0.99, a1=0.52, a2=0.37, 114.8s) | Val AUC=0.5527 | GSE31210=0.6846 | GSE50081=0.6979 | GSE72094=0.6767
+    [Fold 5 | Ep 01/75] tr_loss=0.6934 (AUC=0.4942) | va_loss=0.6925 (AUC=0.6197)
+    [Fold 5 | Ep 15/75] tr_loss=0.6819 (AUC=0.6945) | va_loss=0.6845 (AUC=0.6325)
+    [Fold 5 | Ep 30/75] tr_loss=0.6481 (AUC=0.7314) | va_loss=0.6616 (AUC=0.6524)
+    [Fold 5 | Ep 45/75] tr_loss=0.5883 (AUC=0.7822) | va_loss=0.6632 (AUC=0.6496)
+  >> Fold 5 Best Ep=38/54 (T=1.02, a1=0.48, a2=0.35, 189.8s) | Val AUC=0.6481 | GSE31210=0.6951 | GSE50081=0.6913 | GSE72094=0.6877
+
+  [PI-XGN (Full) SUMMARY] TCGA OOF AUC=0.6814 (C=0.6479) | GSE31210=0.6481 | GSE50081=0.6683 | GSE72094=0.6855 | ExtMean AUC=0.6673, C=0.6535 | Total=932.6s
+
+[Step 6.2] Main Benchmark Comparison (PI-XGN vs. 5 Baselines):
+
+--- AUROC (3-Year OS Risk) ---
+Cohort             TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_AUROC
+Model                                                                     
+Dense-MLP             0.6789    0.6716    0.7024    0.7471          0.7070
+PI-XGN (Proposed)     0.6814    0.6481    0.6683    0.6855          0.6673
+XGBoost               0.6635    0.6327    0.6310    0.7288          0.6642
+RandomForest          0.6485    0.5457    0.6642    0.7137          0.6412
+L1-LogReg             0.6171    0.6614    0.5956    0.6435          0.6335
+Pathway-XGBoost       0.6641    0.5778    0.5657    0.6250          0.5895
+
+--- Harrell's C-Index (All Patients Full OS) ---
+Cohort             TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_C
+Model                                                                 
+Dense-MLP             0.6569    0.6929    0.6713    0.6890      0.6844
+PI-XGN (Proposed)     0.6479    0.6560    0.6493    0.6552      0.6535
+XGBoost               0.6373    0.6348    0.5915    0.6711      0.6325
+L1-LogReg             0.5969    0.6378    0.6030    0.6366      0.6258
+RandomForest          0.6297    0.5748    0.6285    0.6366      0.6133
+Pathway-XGBoost       0.6443    0.5491    0.5922    0.5973      0.5795
+
+--- Brier Score (Lower is Better Calibration) ---
+Cohort             TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_Brier
+Model                                                                     
+Dense-MLP             0.2246    0.1170    0.1793    0.3146          0.2036
+L1-LogReg             0.2452    0.1697    0.1945    0.2494          0.2045
+PI-XGN (Proposed)     0.2265    0.1347    0.1856    0.3026          0.2076
+Pathway-XGBoost       0.2296    0.1421    0.1952    0.2905          0.2093
+XGBoost               0.2274    0.2170    0.2315    0.2552          0.2346
+RandomForest          0.2337    0.2174    0.2338    0.2546          0.2353
+
+[Step 6.3] Per-Fold Convergence & Learned Gate Diagnostics:
+ fold  best_epoch  stopped_epoch  best_val_loss  val_auroc  GSE31210_auroc  GSE50081_auroc  GSE72094_auroc  temperature  gate1_alpha  gate2_alpha  fold_sec
+    1          53             69         0.5811     0.7874          0.5868          0.6301          0.6962       1.0789       0.5032       0.3415     239.6
+    2          46             62         0.6580     0.6823          0.6611          0.6888          0.6654       1.0996       0.4923       0.3984     215.9
+    3          33             49         0.6534     0.6809          0.6116          0.6293          0.6971       0.5699       0.4865       0.3407     172.6
+    4          16             32         0.6898     0.5527          0.6846          0.6979          0.6767       0.9921       0.5172       0.3666     114.8
+    5          38             54         0.6567     0.6481          0.6951          0.6913          0.6877       1.0172       0.4786       0.3517     189.8
+  [CHECKPOINT SAVED] data/checkpoints/block06_pixgn_trained.pkl (4.73 MB)
+[BLOCK 06 DONE  | Block: 932.70s | Pipeline Elapsed: 0:17:53]
+
+[Step 6.4] Generating Figure 3 (Training History & Loss Curves)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig03_training_history_loss_curves.png (934.4 KB)
+
+================================================================================
+[BLOCK 07 START | 2026-12-22 21:43:20] Topological & Architectural Ablations, Paired DeLong Tests & Bootstrap 95% CIs
+================================================================================
+
+[Step 7.1] Running 4 controlled 5-fold ablations (auto-checkpointed per variant)...
+
+  [1/4] Training Ablation: Rewired-GNN (matched protocol: 5 folds, max_epochs=75, patience=16)...
+  >> Fold 1 Best Ep=53/69 (T=1.05, a1=0.48, a2=0.35, 254.2s) | Val AUC=0.7586 | GSE31210=0.7049 | GSE50081=0.7048 | GSE72094=0.7064
+  >> Fold 2 Best Ep=45/61 (T=1.20, a1=0.45, a2=0.39, 225.6s) | Val AUC=0.6624 | GSE31210=0.7146 | GSE50081=0.6835 | GSE72094=0.6869
+  >> Fold 3 Best Ep=34/50 (T=0.94, a1=0.44, a2=0.31, 186.3s) | Val AUC=0.6752 | GSE31210=0.6316 | GSE50081=0.6466 | GSE72094=0.7096
+  >> Fold 4 Best Ep=16/32 (T=1.00, a1=0.48, a2=0.35, 120.7s) | Val AUC=0.5356 | GSE31210=0.6678 | GSE50081=0.6728 | GSE72094=0.6644
+  >> Fold 5 Best Ep=40/56 (T=0.97, a1=0.46, a2=0.34, 206.7s) | Val AUC=0.6254 | GSE31210=0.6862 | GSE50081=0.6437 | GSE72094=0.7027
+
+  [Rewired-GNN SUMMARY] TCGA OOF AUC=0.6566 (C=0.6332) | GSE31210=0.6992 | GSE50081=0.6872 | GSE72094=0.7132 | ExtMean AUC=0.6999, C=0.6788 | Total=993.6s
+  [CHECKPOINT SAVED] data/checkpoints/block07_ablation_rewired_gnn.pkl (0.12 MB)
+
+  [2/4] Training Ablation: RandomMask-GNN (matched protocol: 5 folds, max_epochs=75, patience=16)...
+  >> Fold 1 Best Ep=49/65 (T=1.32, a1=0.49, a2=0.33, 226.8s) | Val AUC=0.7833 | GSE31210=0.7014 | GSE50081=0.7061 | GSE72094=0.7246
+  >> Fold 2 Best Ep=42/58 (T=1.16, a1=0.48, a2=0.37, 203.1s) | Val AUC=0.7422 | GSE31210=0.7070 | GSE50081=0.6650 | GSE72094=0.7146
+  >> Fold 3 Best Ep=26/42 (T=0.20, a1=0.47, a2=0.36, 148.9s) | Val AUC=0.7123 | GSE31210=0.6851 | GSE50081=0.6843 | GSE72094=0.7168
+  >> Fold 4 Best Ep=22/38 (T=1.20, a1=0.48, a2=0.35, 135.4s) | Val AUC=0.5684 | GSE31210=0.7111 | GSE50081=0.6991 | GSE72094=0.6873
+  >> Fold 5 Best Ep=39/55 (T=1.12, a1=0.47, a2=0.35, 192.9s) | Val AUC=0.6610 | GSE31210=0.6630 | GSE50081=0.6617 | GSE72094=0.7139
+
+  [RandomMask-GNN SUMMARY] TCGA OOF AUC=0.6978 (C=0.6639) | GSE31210=0.7065 | GSE50081=0.6991 | GSE72094=0.7335 | ExtMean AUC=0.7130, C=0.6844 | Total=907.1s
+  [CHECKPOINT SAVED] data/checkpoints/block07_ablation_random_mask.pkl (0.12 MB)
+
+  [3/4] Training Ablation: NoGraph-Pathway (matched protocol: 5 folds, max_epochs=75, patience=16)...
+  >> Fold 1 Best Ep=44/60 (T=1.15, a1=0.55, a2=0.38, 164.8s) | Val AUC=0.7147 | GSE31210=0.6695 | GSE50081=0.5993 | GSE72094=0.7102
+  >> Fold 2 Best Ep=41/57 (T=1.34, a1=0.53, a2=0.45, 157.0s) | Val AUC=0.6952 | GSE31210=0.6649 | GSE50081=0.6371 | GSE72094=0.6883
+  >> Fold 3 Best Ep=41/57 (T=1.08, a1=0.53, a2=0.37, 157.3s) | Val AUC=0.7308 | GSE31210=0.6578 | GSE50081=0.6059 | GSE72094=0.6985
+  >> Fold 4 Best Ep=13/29 (T=0.99, a1=0.53, a2=0.39, 82.6s) | Val AUC=0.5328 | GSE31210=0.6705 | GSE50081=0.6753 | GSE72094=0.6759
+  >> Fold 5 Best Ep=25/41 (T=0.67, a1=0.48, a2=0.36, 114.7s) | Val AUC=0.5954 | GSE31210=0.6876 | GSE50081=0.6975 | GSE72094=0.6605
+
+  [NoGraph-Pathway SUMMARY] TCGA OOF AUC=0.6767 (C=0.6484) | GSE31210=0.7011 | GSE50081=0.6437 | GSE72094=0.7159 | ExtMean AUC=0.6869, C=0.6658 | Total=676.3s
+  [CHECKPOINT SAVED] data/checkpoints/block07_ablation_nograph_pathway.pkl (0.12 MB)
+
+  [4/4] Training Ablation: NoPathway-GeneGNN (matched protocol: 5 folds, max_epochs=75, patience=16)...
+  >> Fold 1 Best Ep=46/62 (T=1.14, a1=0.69, a2=0.53, 111.7s) | Val AUC=0.7174 | GSE31210=0.6584 | GSE50081=0.6983 | GSE72094=0.7213
+  >> Fold 2 Best Ep=39/55 (T=1.12, a1=0.67, a2=0.55, 99.4s) | Val AUC=0.6467 | GSE31210=0.7027 | GSE50081=0.7053 | GSE72094=0.6840
+  >> Fold 3 Best Ep=33/49 (T=0.79, a1=0.65, a2=0.52, 88.3s) | Val AUC=0.6524 | GSE31210=0.6414 | GSE50081=0.6782 | GSE72094=0.7274
+  >> Fold 4 Best Ep=19/35 (T=0.64, a1=0.59, a2=0.45, 64.3s) | Val AUC=0.5641 | GSE31210=0.6811 | GSE50081=0.7114 | GSE72094=0.7077
+  >> Fold 5 Best Ep=34/50 (T=1.08, a1=0.67, a2=0.56, 90.7s) | Val AUC=0.6795 | GSE31210=0.5592 | GSE50081=0.5123 | GSE72094=0.5882
+
+  [NoPathway-GeneGNN SUMMARY] TCGA OOF AUC=0.6531 (C=0.6410) | GSE31210=0.6700 | GSE50081=0.6728 | GSE72094=0.7120 | ExtMean AUC=0.6849, C=0.6652 | Total=454.4s
+  [CHECKPOINT SAVED] data/checkpoints/block07_ablation_nopathway_gene.pkl (0.04 MB)
+
+[Step 7.2] Topological & Architectural Ablation Comparison vs. PI-XGN (Full):
+
+--- Ablation AUROC (3-Year OS Risk) ---
+Cohort             TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_AUROC  Delta_vs_Full
+Model                                                                                    
+NoGraph-Pathway       0.6767    0.7011    0.6437    0.7159          0.6869         0.0196
+NoPathway-GeneGNN     0.6531    0.6700    0.6728    0.7120          0.6849         0.0176
+PI-XGN (Proposed)     0.6814    0.6481    0.6683    0.6855          0.6673         0.0000
+RandomMask-GNN        0.6978    0.7065    0.6991    0.7335          0.7130         0.0457
+Rewired-GNN           0.6566    0.6992    0.6872    0.7132          0.6999         0.0326
+
+--- Ablation Harrell's C-Index (All Patients Full OS) ---
+Cohort             TCGA-LUAD  GSE31210  GSE50081  GSE72094  Ext_Mean_C
+Model                                                                 
+NoGraph-Pathway       0.6484    0.7107    0.6210    0.6657      0.6658
+NoPathway-GeneGNN     0.6410    0.6845    0.6355    0.6756      0.6652
+PI-XGN (Proposed)     0.6479    0.6560    0.6493    0.6552      0.6535
+RandomMask-GNN        0.6639    0.7115    0.6640    0.6775      0.6843
+Rewired-GNN           0.6332    0.7101    0.6568    0.6696      0.6788
+
+[Step 7.3] Running paired DeLong ROC tests: PI-XGN (Proposed) vs. all 9 models...
+   Cohort         Reference        Comparator  AUROC_PI_XGN  AUROC_Comp  Delta_AUROC  CI95_Lo  CI95_Hi  Z_Stat  P_Value Sig_0.05
+TCGA-LUAD PI-XGN (Proposed)         L1-LogReg        0.6814      0.6171       0.0642   0.0073   0.1211   2.212  0.02700      Yes
+TCGA-LUAD PI-XGN (Proposed)      RandomForest        0.6814      0.6485       0.0328  -0.0155   0.0812   1.332  0.18275       No
+TCGA-LUAD PI-XGN (Proposed)           XGBoost        0.6814      0.6635       0.0179  -0.0404   0.0761   0.601  0.54755       No
+TCGA-LUAD PI-XGN (Proposed)         Dense-MLP        0.6814      0.6789       0.0025  -0.0376   0.0426   0.122  0.90314       No
+TCGA-LUAD PI-XGN (Proposed)   Pathway-XGBoost        0.6814      0.6641       0.0173  -0.0356   0.0702   0.640  0.52193       No
+TCGA-LUAD PI-XGN (Proposed)       Rewired-GNN        0.6814      0.6566       0.0248  -0.0090   0.0585   1.439  0.15010       No
+TCGA-LUAD PI-XGN (Proposed)    RandomMask-GNN        0.6814      0.6978      -0.0164  -0.0567   0.0239  -0.797  0.42524       No
+TCGA-LUAD PI-XGN (Proposed)   NoGraph-Pathway        0.6814      0.6767       0.0046  -0.0349   0.0442   0.230  0.81822       No
+TCGA-LUAD PI-XGN (Proposed) NoPathway-GeneGNN        0.6814      0.6531       0.0283  -0.0163   0.0728   1.244  0.21360       No
+ GSE31210 PI-XGN (Proposed)         L1-LogReg        0.6481      0.6614      -0.0132  -0.1441   0.1176  -0.198  0.84275       No
+ GSE31210 PI-XGN (Proposed)      RandomForest        0.6481      0.5457       0.1024  -0.0127   0.2175   1.744  0.08107       No
+ GSE31210 PI-XGN (Proposed)           XGBoost        0.6481      0.6327       0.0154  -0.1021   0.1329   0.257  0.79714       No
+ GSE31210 PI-XGN (Proposed)         Dense-MLP        0.6481      0.6716      -0.0235  -0.0967   0.0497  -0.629  0.52916       No
+ GSE31210 PI-XGN (Proposed)   Pathway-XGBoost        0.6481      0.5778       0.0703  -0.0860   0.2265   0.881  0.37815       No
+ GSE31210 PI-XGN (Proposed)       Rewired-GNN        0.6481      0.6992      -0.0511  -0.1243   0.0221  -1.367  0.17155       No
+ GSE31210 PI-XGN (Proposed)    RandomMask-GNN        0.6481      0.7065      -0.0584  -0.1313   0.0145  -1.569  0.11659       No
+ GSE31210 PI-XGN (Proposed)   NoGraph-Pathway        0.6481      0.7011      -0.0530  -0.1293   0.0234  -1.360  0.17377       No
+ GSE31210 PI-XGN (Proposed) NoPathway-GeneGNN        0.6481      0.6700      -0.0219  -0.0972   0.0534  -0.570  0.56859       No
+ GSE50081 PI-XGN (Proposed)         L1-LogReg        0.6683      0.5956       0.0727  -0.0238   0.1691   1.477  0.13964       No
+ GSE50081 PI-XGN (Proposed)      RandomForest        0.6683      0.6642       0.0041  -0.1019   0.1101   0.076  0.93950       No
+ GSE50081 PI-XGN (Proposed)           XGBoost        0.6683      0.6310       0.0374  -0.0710   0.1457   0.676  0.49909       No
+ GSE50081 PI-XGN (Proposed)         Dense-MLP        0.6683      0.7024      -0.0341  -0.0780   0.0099  -1.519  0.12876       No
+ GSE50081 PI-XGN (Proposed)   Pathway-XGBoost        0.6683      0.5657       0.1026   0.0006   0.2047   1.971  0.04869      Yes
+ GSE50081 PI-XGN (Proposed)       Rewired-GNN        0.6683      0.6872      -0.0189  -0.0664   0.0286  -0.780  0.43555       No
+ GSE50081 PI-XGN (Proposed)    RandomMask-GNN        0.6683      0.6991      -0.0308  -0.0884   0.0269  -1.047  0.29513       No
+ GSE50081 PI-XGN (Proposed)   NoGraph-Pathway        0.6683      0.6437       0.0246  -0.0209   0.0702   1.059  0.28953       No
+ GSE50081 PI-XGN (Proposed) NoPathway-GeneGNN        0.6683      0.6728      -0.0045  -0.0560   0.0470  -0.172  0.86346       No
+ GSE72094 PI-XGN (Proposed)         L1-LogReg        0.6855      0.6435       0.0420  -0.0423   0.1264   0.977  0.32864       No
+ GSE72094 PI-XGN (Proposed)      RandomForest        0.6855      0.7137      -0.0282  -0.0913   0.0349  -0.875  0.38173       No
+ GSE72094 PI-XGN (Proposed)           XGBoost        0.6855      0.7288      -0.0433  -0.1066   0.0200  -1.340  0.18019       No
+ GSE72094 PI-XGN (Proposed)         Dense-MLP        0.6855      0.7471      -0.0616  -0.0999  -0.0233  -3.151  0.00163      Yes
+ GSE72094 PI-XGN (Proposed)   Pathway-XGBoost        0.6855      0.6250       0.0605  -0.0210   0.1420   1.455  0.14562       No
+ GSE72094 PI-XGN (Proposed)       Rewired-GNN        0.6855      0.7132      -0.0277  -0.0556   0.0001  -1.954  0.05065       No
+ GSE72094 PI-XGN (Proposed)    RandomMask-GNN        0.6855      0.7335      -0.0480  -0.0878  -0.0082  -2.366  0.01797      Yes
+ GSE72094 PI-XGN (Proposed)   NoGraph-Pathway        0.6855      0.7159      -0.0304  -0.0629   0.0022  -1.829  0.06736       No
+ GSE72094 PI-XGN (Proposed) NoPathway-GeneGNN        0.6855      0.7120      -0.0265  -0.0657   0.0127  -1.323  0.18573       No
+
+[Step 7.4] Computing 1,000-resample stratified bootstrap 95% CIs (AUROC, AUPRC, C-index)...
+  Completed bootstrap 95% CIs for all 10 models x 4 cohorts in 130.0s.
+
+[Step 7.5] Formatted AUROC [95% Bootstrap CI] Across All 10 Models:
+Cohort                       TCGA-LUAD             GSE31210             GSE50081             GSE72094
+Model                                                                                                
+Dense-MLP          0.679 [0.608-0.742]  0.672 [0.557-0.783]  0.702 [0.590-0.800]  0.747 [0.668-0.816]
+L1-LogReg          0.617 [0.549-0.680]  0.661 [0.530-0.789]  0.596 [0.465-0.708]  0.643 [0.562-0.723]
+NoGraph-Pathway    0.677 [0.613-0.739]  0.701 [0.581-0.817]  0.644 [0.523-0.747]  0.716 [0.634-0.788]
+NoPathway-GeneGNN  0.653 [0.586-0.719]  0.670 [0.555-0.778]  0.673 [0.560-0.775]  0.712 [0.635-0.785]
+PI-XGN (Proposed)  0.681 [0.616-0.744]  0.648 [0.520-0.774]  0.668 [0.559-0.770]  0.685 [0.600-0.764]
+Pathway-XGBoost    0.664 [0.596-0.727]  0.578 [0.453-0.706]  0.566 [0.440-0.690]  0.625 [0.544-0.709]
+RandomForest       0.648 [0.581-0.712]  0.546 [0.428-0.668]  0.664 [0.552-0.764]  0.714 [0.633-0.783]
+RandomMask-GNN     0.698 [0.630-0.757]  0.707 [0.595-0.817]  0.699 [0.587-0.800]  0.734 [0.659-0.804]
+Rewired-GNN        0.657 [0.589-0.722]  0.699 [0.578-0.812]  0.687 [0.574-0.786]  0.713 [0.634-0.784]
+XGBoost            0.663 [0.594-0.724]  0.633 [0.500-0.756]  0.631 [0.509-0.744]  0.729 [0.654-0.802]
+  [CHECKPOINT SAVED] data/checkpoints/block07_ablations_and_stats.pkl (0.42 MB)
+[BLOCK 07 DONE  | Block: 3162.90s | Pipeline Elapsed: 1:10:38]
+
+================================================================================
+[BLOCK 08 START | 2026-12-22 22:36:04] Dual Explainability (IG + Pathway Attn), Stability Metrics & Correlation Matrices
+================================================================================
+
+[Step 8.1] Extracting 5-fold Gene-Level Integrated Gradients for PI-XGN (Full)...
+  [GSE31210] IG evaluation panel: 80/205 stratified informative patients (x5 folds)
+  [GSE50081] IG evaluation panel: 80/113 stratified informative patients (x5 folds)
+  [GSE72094] IG evaluation panel: 80/174 stratified informative patients (x5 folds)
+  >> Fold 1 IG complete (45.5s elapsed) | Completeness MAE = 8.0584e-03
+  >> Fold 2 IG complete (90.6s elapsed) | Completeness MAE = 1.1895e-03
+  >> Fold 3 IG complete (135.7s elapsed) | Completeness MAE = 3.3004e-03
+  >> Fold 4 IG complete (181.1s elapsed) | Completeness MAE = 1.9067e-04
+  >> Fold 5 IG complete (226.2s elapsed) | Completeness MAE = 3.0533e-03
+  [PI-XGN IG Verified] Mean Completeness Error across 5 folds = 3.1584e-03 (total 226.2s)
+
+[Step 8.2] Computing Cross-Fold & Cross-Cohort Stability Across All 10 Attribution Profiles...
+
+--- Attribution Stability Summary at Top-30 Features (Cross-Fold & Cross-Cohort) ---
+              Model         Level  Fold_Kuncheva_Mean  Fold_Jaccard_Mean  Fold_Spearman_Mean  Cohort_Kuncheva_Mean  Cohort_Jaccard_Mean  Cohort_Spearman_Mean
+          L1-LogReg  Gene (6,606)              0.3370             0.2064              0.3787                0.7991               0.6683                1.0000
+     Dense-MLP (IG)  Gene (6,606)              0.2968             0.1794              0.4130                0.2354               0.1381                0.5853
+   PI-XGN (Gene IG)  Gene (6,606)              0.2097             0.1251              0.6564                0.5033               0.3418                0.8349
+   PI-XGN (Pathway) Pathway (966)              0.1744             0.1156              0.4230                0.4897               0.3452                0.8374
+    Pathway-XGBoost Pathway (966)              0.1744             0.1113              0.1189                0.7363               0.5983                0.9781
+   Rewired-GNN (PW) Pathway (966)              0.1537             0.1006              0.3835                0.5814               0.4323                0.8897
+    NoGraph-Pathway Pathway (966)              0.1193             0.0819              0.2690                0.5356               0.3834                0.8828
+       RandomForest  Gene (6,606)              0.1160             0.0646              0.0736                0.6819               0.5212                0.9155
+     XGBoost (SHAP)  Gene (6,606)              0.0992             0.0569              0.0438                0.7042               0.5462                0.9979
+RandomMask-GNN (PW) Pathway (966)              0.0574             0.0465              0.0933                0.4610               0.3163                0.8117
+
+--- Attribution Stability Summary at Top-50 Features ---
+              Model         Level  Fold_Kuncheva_Mean  Fold_Jaccard_Mean  Cohort_Kuncheva_Mean  Cohort_Jaccard_Mean  Cohort_Spearman_Mean
+          L1-LogReg  Gene (6,606)              0.4498             0.2949                0.8925               0.8077                1.0000
+     Dense-MLP (IG)  Gene (6,606)              0.3108             0.1889                0.2712               0.1642                0.5853
+   PI-XGN (Gene IG)  Gene (6,606)              0.2423             0.1482                0.6137               0.4495                0.8349
+   Rewired-GNN (PW) Pathway (966)              0.1901             0.1337                0.6379               0.4929                0.8897
+   PI-XGN (Pathway) Pathway (966)              0.1711             0.1235                0.5325               0.3921                0.8374
+       RandomForest  Gene (6,606)              0.1475             0.0840                0.6675               0.5059                0.9155
+    NoGraph-Pathway Pathway (966)              0.1416             0.1051                0.5641               0.4164                0.8828
+    Pathway-XGBoost Pathway (966)              0.1331             0.0980                0.7715               0.6497                0.9781
+RandomMask-GNN (PW) Pathway (966)              0.0783             0.0685                0.4657               0.3285                0.8117
+     XGBoost (SHAP)  Gene (6,606)              0.0750             0.0443                0.7279               0.5760                0.9979
+
+[Step 8.3] Building Consensus Reactome Pathway & Gene Biomarker Tables...
+
+--- Top 15 Consensus Reactome Pathways (PI-XGN Across All 4 Cohorts) ---
+ Consensus_Rank    pathway_id                                                                       pathway_name            direction  folds_in_top50  rank_TCGA  rank_GSE31210  rank_GSE50081  rank_GSE72094
+              1 R-HSA-2029485                                              Role of phospholipids in phagocytosis High-Risk Driver (+)               3          1              1              2             23
+              2 R-HSA-3906995                               Diseases associated with O-glycosylation of proteins       Protective (-)               3         25              3              8              1
+              3 R-HSA-1368108                                   BMAL1:CLOCK,NPAS2 activates circadian expression       Protective (-)               2         20              5              1              5
+              4  R-HSA-202427                                         Phosphorylation of CD3 and TCR zeta chains High-Risk Driver (+)               4          2             14             60             22
+              5 R-HSA-9696264                                                                  RND3 GTPase cycle       Protective (-)               1         49              7              3              4
+              6  R-HSA-983695 Antigen activates B Cell Receptor (BCR) leading to generation of second messengers High-Risk Driver (+)               4          3              8             29             27
+              7 R-HSA-1980143                                                                Signaling by NOTCH1       Protective (-)               0        146              4              9              3
+              8 R-HSA-9696273                                                                  RND1 GTPase cycle       Protective (-)               1         45              9              4              7
+              9 R-HSA-1912408                                            Pre-NOTCH Transcription and Translation       Protective (-)               0        178              2            103              2
+             10 R-HSA-9981845               NOTCH signaling regulates gene expression in endothelial stalk cells       Protective (-)               0        201              6              7              6
+             11 R-HSA-2871809                                                   FCERI mediated Ca+2 mobilization High-Risk Driver (+)               3          5             19             13             43
+             12  R-HSA-372708                                    p130Cas linkage to MAPK signaling for integrins       Protective (-)               4         15             15              6             18
+             13 R-HSA-3928665                                             EPH-ephrin mediated repulsion of cells       Protective (-)               2         21             10             51              8
+             14  R-HSA-354194                          GRB2:SOS provides linkage to MAPK signaling for Integrins       Protective (-)               3         16             17             12             20
+             15  R-HSA-451927                                                     Interleukin-2 family signaling High-Risk Driver (+)               3          6             23             33             42
+
+--- Top 15 Consensus LUAD Biomarker Genes (PI-XGN Integrated Gradients) ---
+ Consensus_Rank gene_symbol  ppi_degree      direction  rank_TCGA  rank_GSE31210  rank_GSE50081  rank_GSE72094                                       primary_reactome_pathway
+              1         LCK          22 Protective (-)          8              1              1              8                     Phosphorylation of CD3 and TCR zeta chains
+              2        CDK1          57 Protective (-)         14              5              2              7 Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex
+              3      COL5A2           9  High-Risk (+)          7              9             13              5   Assembly of collagen fibrils and other multimeric structures
+              4      COL5A1           9  High-Risk (+)          6             10             18              4   Assembly of collagen fibrils and other multimeric structures
+              5         GP6          20 Protective (-)         24             81              5              1                               GPVI-mediated activation cascade
+              6      COL4A6           5 Protective (-)         29              7              7              3   Assembly of collagen fibrils and other multimeric structures
+              7      COL1A2          13  High-Risk (+)          1             12             28             12                               GPVI-mediated activation cascade
+              8      COL3A1          13  High-Risk (+)          2             33             41             10   Assembly of collagen fibrils and other multimeric structures
+              9         FGB          10 Protective (-)         13             19             25              9                p130Cas linkage to MAPK signaling for integrins
+             10    ATP6V1G3          20  High-Risk (+)         16             24              6             25                                    Amino acids regulate mTORC1
+             11      COL2A1          15 Protective (-)         26              8             17             17   Assembly of collagen fibrils and other multimeric structures
+             12      COL1A1          15  High-Risk (+)          3             40             30             13                               GPVI-mediated activation cascade
+             13     ATP6V0B          23 Protective (-)         43             15              3             18                                    Amino acids regulate mTORC1
+             14       LAMB2          10  High-Risk (+)         36             17              8             19                                           Laminin interactions
+             15       CCNB1          38  High-Risk (+)         32              4             12             53 Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex
+
+[Step 8.4] Computing Correlation Matrices (Top-20 Pathway Co-Activity & 10-Model Risk Agreement)...
+  Cross-cohort attribution rank correlation (PI-XGN Pathway):
+           TCGA-LUAD  GSE31210  GSE50081  GSE72094
+TCGA-LUAD     1.0000    0.7336    0.7958    0.8500
+GSE31210      0.7336    1.0000    0.8791    0.8684
+GSE50081      0.7958    0.8791    1.0000    0.8974
+GSE72094      0.8500    0.8684    0.8974    1.0000
+
+  Cross-cohort attribution rank correlation (PI-XGN Gene IG):
+           TCGA-LUAD  GSE31210  GSE50081  GSE72094
+TCGA-LUAD     1.0000    0.7947    0.8027    0.8567
+GSE31210      0.7947    1.0000    0.8602    0.8454
+GSE50081      0.8027    0.8602    1.0000    0.8500
+GSE72094      0.8567    0.8454    0.8500    1.0000
+  [CHECKPOINT SAVED] data/checkpoints/block08_explainability_and_stability.pkl (7.76 MB)
+[BLOCK 08 DONE  | Block: 226.64s | Pipeline Elapsed: 1:14:25]
+
+================================================================================
+[BLOCK 09 START | 2026-12-22 22:39:51] Clinical Survival Validation (KM & Cox), Biological Coherence & Case Explanations
+================================================================================
+
+[Step 9.1] Zero-Shot Kaplan-Meier High-Risk vs. Low-Risk Stratification (PI-XGN)...
+  Fixed Zero-Shot Cutoff (TCGA-LUAD OOF Median Risk) = 0.5180
+   Cohort        Split_Rule  N_HighRisk  N_LowRisk  OS_3Yr_High_%  OS_3Yr_Low_%  OS_5Yr_High_%  OS_5Yr_Low_%  LogRank_Chi2    LogRank_P Sig_0.05
+TCGA-LUAD Fixed_TCGA_Cutoff         249        248           53.5          72.0           37.9          44.8        16.330 5.320000e-05      Yes
+TCGA-LUAD     Cohort_Median         249        248           53.5          72.0           37.9          44.8        16.330 5.320000e-05      Yes
+ GSE31210 Fixed_TCGA_Cutoff           0        226            NaN           NaN            NaN           NaN           NaN          NaN       No
+ GSE31210     Cohort_Median         113        113           88.3          93.5           77.9          90.3         5.496 1.906000e-02      Yes
+ GSE50081 Fixed_TCGA_Cutoff           0        127            NaN           NaN            NaN           NaN           NaN          NaN       No
+ GSE50081     Cohort_Median          64         63           69.7          81.3           47.6          75.4         7.242 7.123000e-03      Yes
+ GSE72094 Fixed_TCGA_Cutoff           1        397            NaN           NaN            NaN           NaN           NaN          NaN       No
+ GSE72094     Cohort_Median         199        199           48.7          77.7           29.2          67.9        26.849 2.200000e-07      Yes
+
+[Step 9.2] Univariate & Multivariate Cox Regression (PI-XGN Risk + Stage, Age, Sex)...
+
+--- Univariate & Multivariate Cox Proportional Hazards Summary ---
+   Cohort   Model_Type              Covariate   N  Events    HR  CI95_Lo  CI95_Hi      P_Value  C_Index
+TCGA-LUAD   Univariate PI-XGN Risk (per 1 SD) 497     180 1.490    1.288    1.725 8.675000e-08   0.6479
+TCGA-LUAD Multivariate PI-XGN Risk (per 1 SD) 485     177 1.377    1.184    1.602 3.387000e-05   0.6793
+TCGA-LUAD Multivariate   Stage III-IV vs I-II 485     177 2.096    1.512    2.906 9.002000e-06   0.6793
+TCGA-LUAD Multivariate       Age (per 10 yrs) 485     177 1.126    0.967    1.311 1.257000e-01   0.6793
+TCGA-LUAD Multivariate   Sex (Male vs Female) 485     177 1.079    0.803    1.451 6.146000e-01   0.6793
+ GSE31210   Univariate PI-XGN Risk (per 1 SD) 226      35 1.645    1.241    2.181 5.449000e-04   0.6560
+ GSE31210 Multivariate PI-XGN Risk (per 1 SD) 226      35 1.632    1.225    2.173 8.071000e-04   0.6619
+ GSE31210 Multivariate       Age (per 10 yrs) 226      35 1.345    0.832    2.175 2.267000e-01   0.6619
+ GSE31210 Multivariate   Sex (Male vs Female) 226      35 1.348    0.687    2.646 3.855000e-01   0.6619
+ GSE50081   Univariate PI-XGN Risk (per 1 SD) 127      51 1.444    1.139    1.829 2.371000e-03   0.6493
+ GSE50081 Multivariate PI-XGN Risk (per 1 SD) 127      51 1.474    1.155    1.882 1.843000e-03   0.6388
+ GSE50081 Multivariate       Age (per 10 yrs) 127      51 1.187    0.876    1.609 2.680000e-01   0.6388
+ GSE50081 Multivariate   Sex (Male vs Female) 127      51 1.501    0.847    2.658 1.639000e-01   0.6388
+ GSE72094   Univariate PI-XGN Risk (per 1 SD) 398     113 1.611    1.356    1.914 5.730000e-08   0.6552
+ GSE72094 Multivariate PI-XGN Risk (per 1 SD) 393     111 1.557    1.303    1.861 1.079000e-06   0.6922
+ GSE72094 Multivariate   Stage III-IV vs I-II 393     111 2.554    1.686    3.869 9.741000e-06   0.6922
+ GSE72094 Multivariate       Age (per 10 yrs) 393     111 1.130    0.920    1.387 2.457000e-01   0.6922
+ GSE72094 Multivariate   Sex (Male vs Female) 393     111 1.646    1.122    2.414 1.074000e-02   0.6922
+
+--- Incremental Prognostic Value Over Clinical Covariates (Likelihood Ratio Test) ---
+   Cohort  N_Complete  Events          Clinical_Covariates  C_Clinical_Only  C_PI_XGN_Only  C_Clinical_Plus_PIXGN  Delta_C_Over_Clinical  LRT_Chi2  LRT_P_Value Indep_Sig_0.05
+TCGA-LUAD         485     177 Stage_Late+Age_10yr+Sex_Male           0.6217         0.6479                 0.6793                 0.0577    16.850     0.000040            Yes
+ GSE31210         226      35            Age_10yr+Sex_Male           0.6125         0.6560                 0.6619                 0.0494    10.098     0.001484            Yes
+ GSE50081         127      51            Age_10yr+Sex_Male           0.5606         0.6493                 0.6388                 0.0782     9.097     0.002561            Yes
+ GSE72094         393     111 Stage_Late+Age_10yr+Sex_Male           0.6137         0.6552                 0.6922                 0.0785    22.810     0.000002            Yes
+
+[Step 9.3] Biological Subnetwork Coherence Audit (Top-50 & Top-100 Discovered Genes)...
+  Background PPI edge density: 0.00272 | Curated LUAD Hallmark Reactome Genes: 2,108/6,606
+
+--- Biological Subnetwork Coherence & LUAD Hallmark Enrichment (Top-50 & Top-100) ---
+ Top_k            Model  Internal_PPI_Edges  Expected_Null_Edges  PPI_Fold_Enrichment  Connected_Genes_%  Subgraph_LCC_Size  Shared_Pathway_Pairs_% LUAD_Hallmark_Hits  Hallmark_OR   Hallmark_P
+    50 PI-XGN (Gene IG)                 155                  3.5                46.58               96.0                 26                   29.06              49/50       107.02 1.162000e-23
+    50        Dense-MLP                   7                  3.5                 2.10               26.0                  3                    3.10              16/50         1.00 5.479000e-01
+    50          XGBoost                   3                  3.5                 0.90               12.0                  2                    2.29              17/50         1.10 4.273000e-01
+    50     RandomForest                   3                  3.5                 0.90               12.0                  2                    2.04              18/50         1.20 3.142000e-01
+    50        L1-LogReg                   2                  3.5                 0.60                8.0                  2                    2.78              17/50         1.10 4.273000e-01
+   100 PI-XGN (Gene IG)                 415                 13.2                30.86               99.0                 75                   25.35             96/100        53.61 4.828000e-43
+   100        Dense-MLP                  18                 13.2                 1.34               26.0                  5                    2.77             29/100         0.87 7.677000e-01
+   100          XGBoost                  16                 13.2                 1.19               22.0                  4                    2.71             35/100         1.15 2.849000e-01
+   100     RandomForest                  23                 13.2                 1.71               32.0                  6                    3.17             37/100         1.26 1.605000e-01
+   100        L1-LogReg                  10                 13.2                 0.74               17.0                  3                    2.81             30/100         0.91 6.955000e-01
+
+[Step 9.4] Extracting Local Additive Pathway Explanations for External Validation Patients...
+  [HighRisk_Case] GSE72094 | GSM1855237 | Risk=0.525 | OS=5.9m (event=1) | Stage=Stage III-IV | Age=81 | Sex=Female
+    Top Risk-Increasing Pathways : Phosphorylation of CD3 and TCR zet (+0.0308) | Antigen activates B Cell Receptor  (+0.0259) | Glycerophospholipid biosynthesis (+0.0241)
+    Top Risk-Protective Pathways : Diseases associated with O-glycosy (-0.0271) | Signaling by NOTCH1 (-0.0258) | RND3 GTPase cycle (-0.0247)
+  [LowRisk_Case] GSE72094 | GSM1854826 | Risk=0.202 | OS=48.9m (event=0) | Stage=Stage I-II | Age=69 | Sex=Male
+    Top Risk-Increasing Pathways : IL-6-type cytokine receptor ligand (+0.0099) | Acyl chain remodelling of PC (+0.0091) | Class I peroxisomal membrane prote (+0.0057)
+    Top Risk-Protective Pathways : Diseases associated with O-glycosy (-0.0266) | Signaling by NOTCH1 (-0.0239) | NOTCH signaling regulates gene exp (-0.0230)
+  [CHECKPOINT SAVED] data/checkpoints/block09_survival_and_bio.pkl (0.04 MB)
+[BLOCK 09 DONE  | Block: 0.74s | Pipeline Elapsed: 1:14:26]
+
+================================================================================
+[BLOCK 10 START | 2026-12-22 22:39:52] Classification & Calibration Figure Suite (ROC, PR, Confusion Matrices, Calibration)
+================================================================================
+[BLOCK 10 DONE  | Block: 0.00s | Pipeline Elapsed: 1:14:27]
+
+[Step 10.1] Generating Figure 4 (Multi-Cohort ROC Curves)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig04_roc_curves_multicohort.png (746.1 KB)
+
+[Step 10.2] Generating Figure 5 (Multi-Cohort Precision-Recall Curves)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig05_pr_curves_multicohort.png (1019.8 KB)
+
+[Step 10.4] Generating Figure 7 (Calibration Curves & Brier Score Diagnostics)...
+  [FIGURE SAVED 300-DPI PNG] data/figures/fig07_calibration_curves_brier.png (865.1 KB)
+
+================================================================================
+[BLOCK 11 START | 2026-12-22 22:39:56] Pareto, Correlation, Stability, Ablation, Survival & Interpretability Figure Suite
+================================================================================
+[BLOCK 11 DONE  | Block: 0.00s | Pipeline Elapsed: 1:14:31]
+Polishing 8 figures from saved checkpoints...
+  [POLISHED 300-DPI PNG] data/figures/fig06_confusion_matrices_multicohort.png (524.8 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig08_pareto_frontiers.png (892.7 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig09_correlation_matrices.png (1558.4 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig10_attribution_stability_curves.png (850.7 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig11_topological_ablation_and_coherence.png (755.3 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig12a_kaplan_meier_survival.png (702.7 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig12b_cox_multivariate_and_incremental.png (665.4 KB)
+  [POLISHED 300-DPI PNG] data/figures/fig13_biomarkers_and_patient_waterfalls.png (1179.0 KB)
+
+All 8 flagged figures polished successfully!
+
+================================================================================
+[BLOCK 12 START | 2026-12-22 22:40:08] Final Consolidation, Manuscript Tables, Research Summaries, Artifact Audit & Timer Stop
+================================================================================
+  [CHECKPOINT LOADED] data/checkpoints/block02_harmonized_cohorts.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block03_biological_graphs.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block04_model_and_splits.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block05_baselines.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block06_pixgn_trained.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block07_ablations_and_stats.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block08_explainability_and_stability.pkl
+  [CHECKPOINT LOADED] data/checkpoints/block09_survival_and_bio.pkl
+
+[Step 12.1] Compiling publication-ready manuscript tables into data/analysis/...
+  Exported manuscript_table1 through manuscript_table5b into data/analysis/.
+
+[Step 12.2] Auditing all generated figures (PNG 300 DPI), checkpoints, models & analysis files...
+  Verified 14 PNG figures in data/figures/ (all valid=True):
+    [OK] fig01_cohort_overview.png                        779.1 KB | 3635x2866 @ 300.0 DPI
+    [OK] fig02_biological_graph_topology.png              685.2 KB | 3720x2919 @ 300.0 DPI
+    [OK] fig03_training_history_loss_curves.png           934.4 KB | 3861x2804 @ 300.0 DPI
+    [OK] fig04_roc_curves_multicohort.png                 746.1 KB | 3612x3076 @ 300.0 DPI
+    [OK] fig05_pr_curves_multicohort.png                 1019.8 KB | 3612x3076 @ 300.0 DPI
+    [OK] fig06_confusion_matrices_multicohort.png         524.8 KB | 3772x3362 @ 300.0 DPI
+    [OK] fig07_calibration_curves_brier.png               865.1 KB | 3612x3076 @ 300.0 DPI
+    [OK] fig08_pareto_frontiers.png                       892.7 KB | 4007x3261 @ 300.0 DPI
+    [OK] fig09_correlation_matrices.png                  1558.4 KB | 5805x4332 @ 300.0 DPI
+    [OK] fig10_attribution_stability_curves.png           850.7 KB | 3819x3100 @ 300.0 DPI
+    [OK] fig11_topological_ablation_and_coherence.png     755.3 KB | 4279x3205 @ 300.0 DPI
+    [OK] fig12a_kaplan_meier_survival.png                 702.7 KB | 4022x3684 @ 300.0 DPI
+    [OK] fig12b_cox_multivariate_and_incremental.png      665.4 KB | 4559x2008 @ 300.0 DPI
+    [OK] fig13_biomarkers_and_patient_waterfalls.png     1179.0 KB | 4842x3416 @ 300.0 DPI
+
+  Artifact Totals -> Figures: 14 PNGs | Checkpoints: 13 | Saved PyTorch Models: 25 (.pt) | Analysis Files: 30
+[BLOCK 12 DONE  | Block: 0.15s | Pipeline Elapsed: 1:14:44]
+
+[Step 12.3] Writing research_summary.json and research_summary.md into data/analysis/...
+  [SAVED] data/analysis/research_summary.json (43.1 KB)
+  [SAVED] data/analysis/research_summary.md (17.2 KB)
+
+================================================================================
+PIPELINE COMPLETE — ALL 12 BLOCKS FINISHED & VERIFIED
+================================================================================
+  Start Time (ISO)        : 2026-12-22T21:25:25
+  End Time (ISO)          : 2026-12-22T22:40:09
+  Active Compute Runtime  : 1:14:18 (4458.22 s)
+  Wall-Clock Elapsed Time : 1:14:44 (4483.88 s)
+  PNG Figures Verified    : 14 / 14 expected (all valid=True)
+  Research Summary JSON   : data/analysis/research_summary.json
+  Research Summary MD     : data/analysis/research_summary.md
+  Master Log File         : data/logs/pipeline_master.log
+  Archived Run Log        : data/logs/pipeline_run_20261222_212525.log
+================================================================================
