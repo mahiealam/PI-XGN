@@ -1,0 +1,82 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark pipeline, please cite the accompanying manuscript and Zenodo dataset listed below."
+type: software
+title: "PI-XGN: Pathway-Informed Explainable Graph Network"
+version: "1.0.0"
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/mahiealam/PI-XGN"
+url: "https://github.com/mahiealam/PI-XGN"
+abstract: "Compact pure-PyTorch graph network (30,843 trainable parameters, CPU-ready) integrating curated experimental and database STRING v12.0 protein-protein interactions (6,606 genes, 59,266 edges, excluding text-mining) with sparse Reactome attention pooling (966 pathways, 39,306 links) for multi-cohort lung adenocarcinoma (LUAD) survival prediction, exact additive pathway attributions, and gene-level Integrated Gradients."
+authors:
+  - family-names: "Alam"
+    given-names: "Mehtab"
+    affiliation: "Department of Computer Science, Acharya Narendra Dev College, University of Delhi, Delhi, India"
+    email: "mehtabalam@andc.du.ac.in"
+    orcid: "https://orcid.org/0000-0001-7554-2160"
+  - family-names: "Parveen"
+    given-names: "Rizwana"
+    affiliation: "Department of Clinical Research, Jamia Hamdard, New Delhi, India"
+    email: "rizwanaparveen@jamiahamdard.ac.in"
+    orcid: "https://orcid.org/0000-0002-3506-7497"
+  - family-names: "Parveen"
+    given-names: "Shamsh"
+    affiliation: "Department of Mechanical Engineering, Mahamaya Polytechnic of Information Technology, Kushinagar, Uttar Pradesh, India"
+    email: "shamshparveen01@gmail.com"
+    orcid: "https://orcid.org/0000-0002-1537-8634"
+keywords:
+  - lung adenocarcinoma
+  - graph neural networks
+  - explainable artificial intelligence
+  - Reactome pathways
+  - protein-protein interaction networks
+  - attribution stability
+  - multi-cohort survival analysis
+  - zero-shot generalization
+  - pytorch
+references:
+  - type: dataset
+    authors:
+      - family-names: "Alam"
+        given-names: "Mehtab"
+        affiliation: "Department of Computer Science, Acharya Narendra Dev College, University of Delhi, Delhi, India"
+        email: "mehtabalam@andc.du.ac.in"
+        orcid: "https://orcid.org/0000-0001-7554-2160"
+      - family-names: "Parveen"
+        given-names: "Rizwana"
+        affiliation: "Department of Clinical Research, Jamia Hamdard, New Delhi, India"
+        email: "rizwanaparveen@jamiahamdard.ac.in"
+        orcid: "https://orcid.org/0000-0002-3506-7497"
+      - family-names: "Parveen"
+        given-names: "Shamsh"
+        affiliation: "Department of Mechanical Engineering, Mahamaya Polytechnic of Information Technology, Kushinagar, Uttar Pradesh, India"
+        email: "shamshparveen01@gmail.com"
+        orcid: "https://orcid.org/0000-0002-1537-8634"
+    title: "PI-XGN Processed Multi-Cohort LUAD Transcriptomic Benchmark and Curated STRING–Reactome Prior Graph (N = 1,248)"
+    year: 2026
+    doi: "10.5281/zenodo.25559168"
+    url: "https://doi.org/10.5281/zenodo.25559168"
+    license: CC-BY-4.0
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Alam"
+      given-names: "Mehtab"
+      affiliation: "Department of Computer Science, Acharya Narendra Dev College, University of Delhi, Delhi, India"
+      email: "mehtabalam@andc.du.ac.in"
+      orcid: "https://orcid.org/0000-0001-7554-2160"
+    - family-names: "Parveen"
+      given-names: "Rizwana"
+      affiliation: "Department of Clinical Research, Jamia Hamdard, New Delhi, India"
+      email: "rizwanaparveen@jamiahamdard.ac.in"
+      orcid: "https://orcid.org/0000-0002-3506-7497"
+    - family-names: "Shamsh"
+      given-names: "Shamsh"
+      affiliation: "Department of Mechanical Engineering, Mahamaya Polytechnic of Information Technology, Kushinagar, Uttar Pradesh, India"
+      email: "shamshparveen01@gmail.com"
+      orcid: "https://orcid.org/0000-0002-1537-8634"
+  title: "Pathway-Informed Explainable Graph Learning for Robust Biomarker Discovery and Multi-Cohort Genomic Analysis"
+  journal: "Frontiers in Bioinformatics"
+  year: 2026
+  collection-title: "Volume II: Methods, Tools and Algorithms in Genomic Analysis"
+  notes: "Submitted to the Genomic Analysis section of Frontiers in Bioinformatics. Update with the published DOI, volume, and article number upon acceptance."
