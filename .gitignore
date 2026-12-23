@@ -1,0 +1,55 @@
+# Python & Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+conda/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# Large Raw & Processed Datasets (host on Zenodo instead)
+data/*
+!data/README.md
+*.gz
+*.soft
+*.gmt
+*.h5
+*.h5ad
+*.rds
+*.parquet
+*.zip
+*.tar
+*.tar.gz
+
+# Model Checkpoints & Heavy Binary Outputs
+*.pt
+*.pth
+*.pkl
+*.pickle
+*.joblib
+*.npz
+*.npy
+models/
+checkpoints/
+
+# Logs & Temp Files
+*.log
+*.tmp
+~$*
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
