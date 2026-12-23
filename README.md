@@ -2,6 +2,7 @@
 
 [![Python 3.11.15](https://img.shields.io/badge/Python-3.11.15-3776AB.svg)](https://www.python.org/)
 [![PyTorch 2.12.0+cpu](https://img.shields.io/badge/PyTorch-2.12.0%2Bcpu-EE4C2C.svg)](https://pytorch.org/)
+[![Dataset DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25559168.svg)](https://doi.org/10.5281/zenodo.25559168)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-green.svg)](https://creativecommons.org/licenses/by/4.0/)
 
@@ -47,15 +48,18 @@ All cohorts are harmonized via **leakage-free per-patient Rank-Gaussian normaliz
 
 ```text
 PI-XGN/
-├── pipeline.ipynb                # Deterministic 12-block training, ablation & statistical pipeline
-├── data/                         # Excluded from Git; download processed archive from Zenodo
-├── results/                      # Saved CSV/JSON metrics, fold splits & logs (heavy binaries ignored)
-├── figures/                      # Conceptual schematic (fig01_pixgn_overview.drawio) & manuscript plots
-├── requirements.txt              # Pinned Python package versions
-├── CITATION.cff                  # GitHub citation metadata
-├── LICENSE                       # MIT License (code only)
-├── .gitignore
-└── README.md
+├── analysis/           # Statistical tables, summary CSVs, and downstream evaluation outputs
+├── checkpoints/        # Intermediate pipeline tensors and fold checkpoints
+├── figures/            # Conceptual schematic and 300 DPI manuscript figures
+├── logs/               # Master execution logs and runtime diagnostics
+├── models/             # Saved fold-level model weights and artifacts
+├── data/               # Not stored in Git; download processed archive from Zenodo and extract here
+├── .gitignore          # Excludes local raw datasets, temp files, and future binary commits
+├── CITATION.cff        # Citation metadata for GitHub's "Cite this repository" panel
+├── LICENSE             # MIT License (code only)
+├── Pipeline.ipynb      # Deterministic 12-block training, ablation, evaluation, and plotting notebook
+├── README.md
+└── requirements.txt    # Pinned Python dependencies (Python 3.11.15, CPU-only PyTorch)
 ```
 
 ## Installation & Environment
@@ -74,7 +78,11 @@ Pinned core dependencies: `torch==2.12.0+cpu`, `numpy==2.4.4`, `pandas==2.3.3`, 
 
 ## Data Access (Zenodo)
 
-Processed Rank-Gaussian expression matrices, harmonized clinical tables, canonical stratified 5-fold TCGA-LUAD splits (`SEED = 42`), the curated STRING v12.0 + Reactome prior graph, and both capacity-matched null topological controls (`A_rewired`, `M_random`) are archived on **Zenodo** under **CC BY 4.0** (Version DOI pending publication; add the minted `10.5281/zenodo...` link here and place unpacked files inside `data/`).
+Processed Rank-Gaussian expression matrices, harmonized clinical tables, canonical stratified 5-fold TCGA-LUAD splits (`SEED = 42`), the curated STRING v12.0 + Reactome prior graph, and both capacity-matched null topological controls (`A_rewired`, `M_random`) are archived on **Zenodo** under **CC BY 4.0**:
+
+* **DOI:** [`10.5281/zenodo.25559168`](https://doi.org/10.5281/zenodo.25559168)
+
+Download and extract the archive into `data/` before executing the pipeline.
 
 ### Upstream Public Data Sources
 * **TCGA-LUAD & Pan-Cancer Atlas CDR:** The Cancer Genome Atlas Research Network (*Nature*, 2014, doi:10.1038/nature13385); Liu et al. (*Cell*, 2018, doi:10.1016/j.cell.2018.02.052).
@@ -86,7 +94,7 @@ Processed Rank-Gaussian expression matrices, harmonized clinical tables, canonic
 
 ## Reproducing Results & Figures
 
-To keep CPU thread contention from altering timings, cap thread counts before launching:
+To prevent CPU thread contention from altering wall-clock benchmarks, cap thread counts before launching:
 
 ```bash
 export PYTHONHASHSEED=42
@@ -94,22 +102,27 @@ export OMP_NUM_THREADS=4
 export MKL_NUM_THREADS=4
 export OPENBLAS_NUM_THREADS=4
 
-# 1. Run full deterministic 12-block pipeline (~1 h 13 min wall-clock on 4 CPU cores)
-jupyter nbconvert --to notebook --execute --inplace 01_run_pipeline.ipynb
-
+# Run full deterministic 12-block pipeline (~1 h 13 min wall-clock on 4 CPU cores)
+jupyter nbconvert --to notebook --execute --inplace Pipeline.ipynb
 ```
 
 The deterministic reference run completed in **1 h 13 min 21 s** active CPU time (**1 h 13 min 25 s** wall-clock) across 4 cores with `SEED = 42`.
 
+## Authors
+
+1. **Mehtab Alam** — Department of Computer Science, Acharya Narendra Dev College, University of Delhi, Delhi, India | Email: `mehtabalam@andc.du.ac.in`, `mahiealam@gmail.com` | ORCID: [`0000-0001-7554-2160`](https://orcid.org/0000-0001-7554-2160)
+2. **Rizwana Parveen** — Department of Clinical Research, Jamia Hamdard, New Delhi, India | Email: `rizwanaparveen@jamiahamdard.ac.in` | ORCID: [`0000-0002-3506-7497`](https://orcid.org/0000-0002-3506-7497)
+3. **Shamsh Parveen** — Department of Mechanical Engineering, Mahamaya Polytechnic of Information Technology, Kushinagar, Uttar Pradesh, India | Email: `shamshparveen01@gmail.com` | ORCID: [`0000-0002-1537-8634`](https://orcid.org/0000-0002-1537-8634)
+
 ## License Notes
 
 * **Source code:** Licensed under the **MIT License** (see `LICENSE`).
-* **Processed datasets & derived prior graphs (Zenodo):** Licensed under **CC BY 4.0**, preserving upstream attribution and modification notice requirements for STRING v12.0.
+* **Processed datasets & derived prior graphs (Zenodo):** Licensed under **CC BY 4.0** ([`10.5281/zenodo.25559168`](https://doi.org/10.5281/zenodo.25559168)), preserving upstream attribution and modification notice requirements for STRING v12.0.
 
 ## Citation
 
-If you use PI-XGN or this benchmark in your research, please cite the accompanying manuscript (submitted to *Frontiers in Bioinformatics*; add publication details and article DOI upon acceptance) together with the Zenodo dataset deposit:
+If you use PI-XGN, the processed benchmark, or the code in your research, please cite the accompanying manuscript and Zenodo dataset deposit:
 
-* **Author:** Mehtab Alam (ORCID: `0000-0001-7554-2160`)
-* **Repository:** https://github.com/mahiealam/PI-XGN
-* **Zenodo:** 10.5281/zenodo.25559168
+* **Manuscript:** Alam, M., Parveen, R., & Parveen, S. *Pathway-Informed Explainable Graph Learning for Robust Biomarker Discovery and Multi-Cohort Genomic Analysis.* Submitted to *Frontiers in Bioinformatics* (Research Topic: *Volume II: Methods, Tools and Algorithms in Genomic Analysis*), 2026.
+* **Processed Dataset:** Alam, M., Parveen, R., & Parveen, S. (2026). *PI-XGN Processed Multi-Cohort LUAD Transcriptomic Benchmark and Curated STRING–Reactome Prior Graph (N = 1,248).* Zenodo. https://doi.org/10.5281/zenodo.25559168
+* **Code Repository:** https://github.com/mahiealam/PI-XGN
