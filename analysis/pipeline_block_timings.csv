@@ -1,0 +1,13 @@
+Block,Module,Elapsed_Sec,Elapsed_HMS,Completed_At
+BLOCK_01,"Environment Setup, Directory Architecture, Logger & Global Timer",0.0,0:00:00,2026-12-22T21:25:25
+BLOCK_02,"Multi-Cohort Harmonization, Clinical Audit & Within-Sample Normalization",29.47,0:00:29,2026-12-22T21:25:55
+BLOCK_03,Biological Prior Graph Construction (STRING v12.0 + Reactome + Null Controls),31.64,0:00:32,2026-12-22T21:26:29
+BLOCK_04,"Proposed Architecture (PI-XGN), IG Hooks, Speed Benchmark & Canonical 5-Fold Splits",13.24,0:00:13,2026-12-22T21:26:44
+BLOCK_05,5-Baseline Multi-Cohort Benchmark Suite (TCGA 5-Fold CV + 3 Zero-Shot GEO Cohorts),60.74,0:01:01,2026-12-22T21:27:45
+BLOCK_06,"Proposed PI-XGN 5-Fold Training, External Zero-Shot Evaluation & Figure 3",932.7,0:15:33,2026-12-22T21:43:18
+BLOCK_07,"Topological & Architectural Ablations, Paired DeLong Tests & Bootstrap 95% CIs",3162.9,0:52:43,2026-12-22T22:36:03
+BLOCK_08,"Dual Explainability (IG + Pathway Attn), Stability Metrics & Correlation Matrices",226.64,0:03:47,2026-12-22T22:39:50
+BLOCK_09,"Clinical Survival Validation (KM & Cox), Biological Coherence & Case Explanations",0.74,0:00:01,2026-12-22T22:39:51
+BLOCK_10,"Classification & Calibration Figure Suite (ROC, PR, Confusion Matrices, Calibration)",0.0,0:00:00,2026-12-22T22:39:52
+BLOCK_11,"Pareto, Correlation, Stability, Ablation, Survival & Interpretability Figure Suite",0.0,0:00:00,2026-12-22T22:39:56
+BLOCK_12,"Final Consolidation, Manuscript Tables, Research Summaries, Artifact Audit & Timer Stop",0.15,0:00:00,2026-12-22T22:40:08

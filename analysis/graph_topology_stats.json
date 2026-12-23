@@ -1,0 +1,19 @@
+{
+  "n_genes": 6606,
+  "n_edges": 59266,
+  "n_pathways": 966,
+  "n_gene_pathway_links": 39306,
+  "ppi_density": 0.002717,
+  "ppi_mean_degree": 17.94,
+  "ppi_median_degree": 9.0,
+  "ppi_max_degree": 355,
+  "ppi_avg_clustering": 0.4861,
+  "pw_mean_size": 40.69,
+  "pw_median_size": 31.0,
+  "pw_min_size": 10,
+  "pw_max_size": 149,
+  "gene_mean_pathways": 5.95,
+  "gene_max_pathways": 242,
+  "rewired_edge_overlap_pct": 3.56,
+  "random_mask_overlap_pct": 0.92
+}

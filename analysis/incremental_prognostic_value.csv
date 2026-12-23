@@ -1,0 +1,5 @@
+Cohort,N_Complete,Events,Clinical_Covariates,C_Clinical_Only,C_PI_XGN_Only,C_Clinical_Plus_PIXGN,Delta_C_Over_Clinical,LRT_Chi2,LRT_P_Value,Indep_Sig_0.05
+TCGA-LUAD,485,177,Stage_Late+Age_10yr+Sex_Male,0.6217,0.6479,0.6793,0.0577,16.85,4.045e-05,Yes
+GSE31210,226,35,Age_10yr+Sex_Male,0.6125,0.656,0.6619,0.0494,10.098,0.001484,Yes
+GSE50081,127,51,Age_10yr+Sex_Male,0.5606,0.6493,0.6388,0.0782,9.097,0.002561,Yes
+GSE72094,393,111,Stage_Late+Age_10yr+Sex_Male,0.6137,0.6552,0.6922,0.0785,22.81,1.788e-06,Yes

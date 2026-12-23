@@ -1,0 +1,16 @@
+Consensus_Rank,gene_symbol,ppi_degree,direction,rank_TCGA,rank_GSE31210,rank_GSE50081,rank_GSE72094,primary_reactome_pathway
+1,LCK,22,Protective (-),8,1,1,8,Phosphorylation of CD3 and TCR zeta chains
+2,CDK1,57,Protective (-),14,5,2,7,Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex
+3,COL5A2,9,High-Risk (+),7,9,13,5,Assembly of collagen fibrils and other multimeric structures
+4,COL5A1,9,High-Risk (+),6,10,18,4,Assembly of collagen fibrils and other multimeric structures
+5,GP6,20,Protective (-),24,81,5,1,GPVI-mediated activation cascade
+6,COL4A6,5,Protective (-),29,7,7,3,Assembly of collagen fibrils and other multimeric structures
+7,COL1A2,13,High-Risk (+),1,12,28,12,GPVI-mediated activation cascade
+8,COL3A1,13,High-Risk (+),2,33,41,10,Assembly of collagen fibrils and other multimeric structures
+9,FGB,10,Protective (-),13,19,25,9,p130Cas linkage to MAPK signaling for integrins
+10,ATP6V1G3,20,High-Risk (+),16,24,6,25,Amino acids regulate mTORC1
+11,COL2A1,15,Protective (-),26,8,17,17,Assembly of collagen fibrils and other multimeric structures
+12,COL1A1,15,High-Risk (+),3,40,30,13,GPVI-mediated activation cascade
+13,ATP6V0B,23,Protective (-),43,15,3,18,Amino acids regulate mTORC1
+14,LAMB2,10,High-Risk (+),36,17,8,19,Laminin interactions
+15,CCNB1,38,High-Risk (+),32,4,12,53,Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex

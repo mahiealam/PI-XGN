@@ -1,0 +1,11 @@
+Top_k,Model,Internal_PPI_Edges,Expected_Null_Edges,PPI_Fold_Enrichment,Connected_Genes_%,Subgraph_LCC_Size,Shared_Pathway_Pairs_%,LUAD_Hallmark_Hits,Hallmark_OR,Hallmark_P
+50,PI-XGN (Gene IG),155,3.5,46.58,96.0,26,29.06,49/50,107.02,1.162e-23
+50,Dense-MLP,7,3.5,2.1,26.0,3,3.1,16/50,1.0,0.5479
+50,XGBoost,3,3.5,0.9,12.0,2,2.29,17/50,1.1,0.4273
+50,RandomForest,3,3.5,0.9,12.0,2,2.04,18/50,1.2,0.3142
+50,L1-LogReg,2,3.5,0.6,8.0,2,2.78,17/50,1.1,0.4273
+100,PI-XGN (Gene IG),415,13.2,30.86,99.0,75,25.35,96/100,53.61,4.828e-43
+100,Dense-MLP,18,13.2,1.34,26.0,5,2.77,29/100,0.87,0.7677
+100,XGBoost,16,13.2,1.19,22.0,4,2.71,35/100,1.15,0.2849
+100,RandomForest,23,13.2,1.71,32.0,6,3.17,37/100,1.26,0.1605
+100,L1-LogReg,10,13.2,0.74,17.0,3,2.81,30/100,0.91,0.6955

@@ -1,0 +1,5 @@
+Cohort,Role,Platform,Total_N,Total_Events,Event_Rate_%,Median_OS_Months,Info_3Yr_N,HighRisk_3Yr (y=1),LowRisk_3Yr (y=0),HighRisk_%,Censored_<3Yr,Stage_I_II_N,Stage_III_IV_N,Mean_Age
+TCGA-LUAD,Discovery (5-Fold CV),Illumina HiSeq RNA-seq,497,180,36.2,21.5,266,134,132,50.4,231,390,105,65.3
+GSE31210,External Zero-Shot,Affymetrix GPL570 (MAS5),226,35,15.5,57.3,205,20,185,9.8,21,226,0,59.6
+GSE50081,External Zero-Shot,Affymetrix GPL570 (RMA),127,51,40.2,52.4,113,29,84,25.7,14,127,0,68.7
+GSE72094,External Zero-Shot,Rosetta/Merck GPL15048,398,113,28.4,27.1,174,106,68,60.9,224,321,72,69.4

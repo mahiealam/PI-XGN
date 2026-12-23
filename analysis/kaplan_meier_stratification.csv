@@ -1,0 +1,9 @@
+Cohort,Split_Rule,Cutoff,N_HighRisk,Events_High,N_LowRisk,Events_Low,OS_3Yr_High_%,OS_3Yr_Low_%,OS_5Yr_High_%,OS_5Yr_Low_%,Median_OS_High_Mo,Median_OS_Low_Mo,LogRank_Chi2,LogRank_P,Sig_0.05
+TCGA-LUAD,Fixed_TCGA_Cutoff,0.518,249,104,248,76,53.5,72.0,37.9,44.8,40.4,56.7,16.33,5.32e-05,Yes
+TCGA-LUAD,Cohort_Median,0.518,249,104,248,76,53.5,72.0,37.9,44.8,40.4,56.7,16.33,5.32e-05,Yes
+GSE31210,Fixed_TCGA_Cutoff,0.518,0,0,226,35,,,,,,,,,No
+GSE31210,Cohort_Median,0.3138,113,24,113,11,88.3,93.5,77.9,90.3,,,5.496,0.01906,Yes
+GSE50081,Fixed_TCGA_Cutoff,0.518,0,0,127,51,,,,,,,,,No
+GSE50081,Cohort_Median,0.3095,64,33,63,18,69.7,81.3,47.6,75.4,52.4,,7.242,0.007123,Yes
+GSE72094,Fixed_TCGA_Cutoff,0.518,1,1,397,112,,,,,,,,,No
+GSE72094,Cohort_Median,0.3003,199,78,199,35,48.7,77.7,29.2,67.9,35.3,,26.849,2.2e-07,Yes

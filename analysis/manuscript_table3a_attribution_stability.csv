@@ -1,0 +1,11 @@
+Model,Level,Fold_Spearman_Mean,Fold_Kuncheva_Mean,Fold_Jaccard_Mean,Cohort_Spearman_Mean,Cohort_Kuncheva_Mean,Cohort_Jaccard_Mean
+PI-XGN (Gene IG),"Gene (6,606)",0.6564,0.2097,0.1251,0.8349,0.5033,0.3418
+PI-XGN (Pathway),Pathway (966),0.423,0.1744,0.1156,0.8374,0.4897,0.3452
+Dense-MLP (IG),"Gene (6,606)",0.413,0.2968,0.1794,0.5853,0.2354,0.1381
+Rewired-GNN (PW),Pathway (966),0.3835,0.1537,0.1006,0.8897,0.5814,0.4323
+L1-LogReg,"Gene (6,606)",0.3787,0.337,0.2064,1.0,0.7991,0.6683
+NoGraph-Pathway,Pathway (966),0.269,0.1193,0.0819,0.8828,0.5356,0.3834
+Pathway-XGBoost,Pathway (966),0.1189,0.1744,0.1113,0.9781,0.7363,0.5983
+RandomMask-GNN (PW),Pathway (966),0.0933,0.0574,0.0465,0.8117,0.461,0.3163
+RandomForest,"Gene (6,606)",0.0736,0.116,0.0646,0.9155,0.6819,0.5212
+XGBoost (SHAP),"Gene (6,606)",0.0438,0.0992,0.0569,0.9979,0.7042,0.5462
