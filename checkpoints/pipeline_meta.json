@@ -1,0 +1,281 @@
+{
+  "project": "Pathway-Informed Explainable Graph Learning for Multi-Cohort LUAD Prognosis",
+  "target_journal": "Frontiers in Bioinformatics (Volume II: Methods, Tools and Algorithms in Genomic Analysis)",
+  "seed": 42,
+  "device": "cpu",
+  "run_timestamp": "20261222_212525",
+  "pipeline_start_epoch": 1797954925.3281224,
+  "pipeline_start_iso": "2026-12-22T21:25:25",
+  "pipeline_end_epoch": 1797959409.2057724,
+  "pipeline_end_iso": "2026-12-22T22:40:09",
+  "total_runtime_sec": 4483.88,
+  "block_timings": {
+    "block_01": {
+      "title": "Environment Setup, Directory Architecture, Logger & Global Timer",
+      "elapsed_sec": 0.0,
+      "elapsed_hms": "0:00:00",
+      "cumulative_sec": 0.0,
+      "completed_at": "2026-12-22T21:25:25"
+    },
+    "block_02": {
+      "title": "Multi-Cohort Harmonization, Clinical Audit & Within-Sample Normalization",
+      "elapsed_sec": 29.47,
+      "elapsed_hms": "0:00:29",
+      "cumulative_sec": 29.69,
+      "completed_at": "2026-12-22T21:25:55"
+    },
+    "block_03": {
+      "title": "Biological Prior Graph Construction (STRING v12.0 + Reactome + Null Controls)",
+      "elapsed_sec": 31.64,
+      "elapsed_hms": "0:00:32",
+      "cumulative_sec": 64.1,
+      "completed_at": "2026-12-22T21:26:29"
+    },
+    "block_04": {
+      "title": "Proposed Architecture (PI-XGN), IG Hooks, Speed Benchmark & Canonical 5-Fold Splits",
+      "elapsed_sec": 13.24,
+      "elapsed_hms": "0:00:13",
+      "cumulative_sec": 79.38,
+      "completed_at": "2026-12-22T21:26:44"
+    },
+    "block_05": {
+      "title": "5-Baseline Multi-Cohort Benchmark Suite (TCGA 5-Fold CV + 3 Zero-Shot GEO Cohorts)",
+      "elapsed_sec": 60.74,
+      "elapsed_hms": "0:01:01",
+      "cumulative_sec": 140.4,
+      "completed_at": "2026-12-22T21:27:45"
+    },
+    "block_06": {
+      "title": "Proposed PI-XGN 5-Fold Training, External Zero-Shot Evaluation & Figure 3",
+      "elapsed_sec": 932.7,
+      "elapsed_hms": "0:15:33",
+      "cumulative_sec": 1073.39,
+      "completed_at": "2026-12-22T21:43:18"
+    },
+    "block_07": {
+      "title": "Topological & Architectural Ablations, Paired DeLong Tests & Bootstrap 95% CIs",
+      "elapsed_sec": 3162.9,
+      "elapsed_hms": "0:52:43",
+      "cumulative_sec": 4238.45,
+      "completed_at": "2026-12-22T22:36:03"
+    },
+    "block_08": {
+      "title": "Dual Explainability (IG + Pathway Attn), Stability Metrics & Correlation Matrices",
+      "elapsed_sec": 226.64,
+      "elapsed_hms": "0:03:47",
+      "cumulative_sec": 4465.39,
+      "completed_at": "2026-12-22T22:39:50"
+    },
+    "block_09": {
+      "title": "Clinical Survival Validation (KM & Cox), Biological Coherence & Case Explanations",
+      "elapsed_sec": 0.74,
+      "elapsed_hms": "0:00:01",
+      "cumulative_sec": 4466.42,
+      "completed_at": "2026-12-22T22:39:51"
+    },
+    "block_10": {
+      "title": "Classification & Calibration Figure Suite (ROC, PR, Confusion Matrices, Calibration)",
+      "elapsed_sec": 0.0,
+      "elapsed_hms": "0:00:00",
+      "cumulative_sec": 4466.68,
+      "completed_at": "2026-12-22T22:39:52"
+    },
+    "block_11": {
+      "title": "Pareto, Correlation, Stability, Ablation, Survival & Interpretability Figure Suite",
+      "elapsed_sec": 0.0,
+      "elapsed_hms": "0:00:00",
+      "cumulative_sec": 4471.46,
+      "completed_at": "2026-12-22T22:39:56"
+    },
+    "block_12": {
+      "title": "Final Consolidation, Manuscript Tables, Research Summaries, Artifact Audit & Timer Stop",
+      "elapsed_sec": 0.15,
+      "elapsed_hms": "0:00:00",
+      "cumulative_sec": 4483.53,
+      "completed_at": "2026-12-22T22:40:08"
+    }
+  },
+  "figures": [
+    {
+      "filename": "fig01_cohort_overview.png",
+      "path": "data/figures/fig01_cohort_overview.png",
+      "size_kb": 779.1,
+      "description": "Multi-cohort clinical breakdown, follow-up distributions, and pre/post harmonization densities"
+    },
+    {
+      "filename": "fig02_biological_graph_topology.png",
+      "path": "data/figures/fig02_biological_graph_topology.png",
+      "size_kb": 685.2,
+      "description": "STRING v12.0 curated PPI degree distribution, Reactome pathway size/pleiotropy, and top biological domains"
+    },
+    {
+      "filename": "fig03_training_history_loss_curves.png",
+      "path": "data/figures/fig03_training_history_loss_curves.png",
+      "size_kb": 934.4,
+      "description": "5-fold PI-XGN training/validation loss curves, AUROC trajectories, per-fold external AUROC, and learned graph gates"
+    },
+    {
+      "filename": "fig04_roc_curves_multicohort.png",
+      "path": "data/figures/fig04_roc_curves_multicohort.png",
+      "size_kb": 746.1,
+      "description": "Multi-cohort ROC curves comparing PI-XGN against five baselines across TCGA-LUAD and three external GEO cohorts"
+    },
+    {
+      "filename": "fig05_pr_curves_multicohort.png",
+      "path": "data/figures/fig05_pr_curves_multicohort.png",
+      "size_kb": 1019.8,
+      "description": "Multi-cohort Precision-Recall curves with cohort-specific prevalence baselines"
+    },
+    {
+      "filename": "fig07_calibration_curves_brier.png",
+      "path": "data/figures/fig07_calibration_curves_brier.png",
+      "size_kb": 865.1,
+      "description": "Multi-cohort reliability diagrams with Brier score and ECE exposing RNA-seq to microarray intercept shift"
+    }
+  ],
+  "checkpoints": [
+    "block02_harmonized_cohorts",
+    "block03_biological_graphs",
+    "block04_model_and_splits",
+    "block05_baselines",
+    "block06_pixgn_trained",
+    "block07_ablation_rewired_gnn",
+    "block07_ablation_random_mask",
+    "block07_ablation_nograph_pathway",
+    "block07_ablation_nopathway_gene",
+    "block07_ablations_and_stats",
+    "block08_explainability_and_stability",
+    "block09_survival_and_bio"
+  ],
+  "total_runtime_hms": "1:14:44",
+  "total_active_compute_sec": 4458.22,
+  "total_active_compute_hms": "1:14:18",
+  "figure_manifest": [
+    {
+      "filename": "fig01_cohort_overview.png",
+      "path": "data/figures/fig01_cohort_overview.png",
+      "size_kb": 779.1,
+      "width_px": 3635,
+      "height_px": 2866,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig02_biological_graph_topology.png",
+      "path": "data/figures/fig02_biological_graph_topology.png",
+      "size_kb": 685.2,
+      "width_px": 3720,
+      "height_px": 2919,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig03_training_history_loss_curves.png",
+      "path": "data/figures/fig03_training_history_loss_curves.png",
+      "size_kb": 934.4,
+      "width_px": 3861,
+      "height_px": 2804,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig04_roc_curves_multicohort.png",
+      "path": "data/figures/fig04_roc_curves_multicohort.png",
+      "size_kb": 746.1,
+      "width_px": 3612,
+      "height_px": 3076,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig05_pr_curves_multicohort.png",
+      "path": "data/figures/fig05_pr_curves_multicohort.png",
+      "size_kb": 1019.8,
+      "width_px": 3612,
+      "height_px": 3076,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig06_confusion_matrices_multicohort.png",
+      "path": "data/figures/fig06_confusion_matrices_multicohort.png",
+      "size_kb": 524.8,
+      "width_px": 3772,
+      "height_px": 3362,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig07_calibration_curves_brier.png",
+      "path": "data/figures/fig07_calibration_curves_brier.png",
+      "size_kb": 865.1,
+      "width_px": 3612,
+      "height_px": 3076,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig08_pareto_frontiers.png",
+      "path": "data/figures/fig08_pareto_frontiers.png",
+      "size_kb": 892.7,
+      "width_px": 4007,
+      "height_px": 3261,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig09_correlation_matrices.png",
+      "path": "data/figures/fig09_correlation_matrices.png",
+      "size_kb": 1558.4,
+      "width_px": 5805,
+      "height_px": 4332,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig10_attribution_stability_curves.png",
+      "path": "data/figures/fig10_attribution_stability_curves.png",
+      "size_kb": 850.7,
+      "width_px": 3819,
+      "height_px": 3100,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig11_topological_ablation_and_coherence.png",
+      "path": "data/figures/fig11_topological_ablation_and_coherence.png",
+      "size_kb": 755.3,
+      "width_px": 4279,
+      "height_px": 3205,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig12a_kaplan_meier_survival.png",
+      "path": "data/figures/fig12a_kaplan_meier_survival.png",
+      "size_kb": 702.7,
+      "width_px": 4022,
+      "height_px": 3684,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig12b_cox_multivariate_and_incremental.png",
+      "path": "data/figures/fig12b_cox_multivariate_and_incremental.png",
+      "size_kb": 665.4,
+      "width_px": 4559,
+      "height_px": 2008,
+      "dpi": 300.0,
+      "valid_png": true
+    },
+    {
+      "filename": "fig13_biomarkers_and_patient_waterfalls.png",
+      "path": "data/figures/fig13_biomarkers_and_patient_waterfalls.png",
+      "size_kb": 1179.0,
+      "width_px": 4842,
+      "height_px": 3416,
+      "dpi": 300.0,
+      "valid_png": true
+    }
+  ]
+}
